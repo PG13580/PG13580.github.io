@@ -1,0 +1,3733 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>神秘链接</title>
+<meta name="description" content="神秘链接">
+<meta name="application-name" content="神秘链接">
+<meta name="apple-mobile-web-app-title" content="神秘链接">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="神秘链接">
+<meta property="og:title" content="神秘链接">
+<meta property="og:description" content="神秘链接">
+<meta name="twitter:title" content="神秘链接">
+<meta name="twitter:description" content="神秘链接">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Zhi+Mang+Xing&family=Ma+Shan+Zheng&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; height: 100dvh; }
+  body {
+    margin: 0; overflow: hidden; background: #040207; color: #fff;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  #stage {
+    position: fixed; inset: 0; height: 100dvh; overflow: hidden;
+    background:
+      radial-gradient(ellipse 90% 46% at 50% 64%, rgba(255,105,170,.16), transparent 64%),
+      radial-gradient(ellipse 55% 34% at 50% 30%, rgba(255,185,218,.07), transparent 66%),
+      radial-gradient(ellipse 130% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%),
+      linear-gradient(#020106, #08040e 52%, #100510);
+    touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  #stage:active { cursor: grabbing; }
+  canvas#scene { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; }
+  /* gold backdrop glow: fades in after the tree is born, never before it */
+  #stage::before {
+    content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 90% 46% at 50% 64%, rgba(255,180,60,.10), transparent 64%),
+      radial-gradient(ellipse 55% 34% at 50% 30%, rgba(255,220,150,.045), transparent 66%);
+    opacity: 0; transition: opacity 2.4s ease;
+  }
+  body[data-theme="gold"]:not(.forming-gold) #stage::before { opacity: 1; }
+
+  /* ---------- code panel, top left ---------- */
+  #codePanel {
+    position: absolute; z-index: 6; pointer-events: none;
+    top: max(15px, env(safe-area-inset-top)); left: 17px;
+    width: min(212px, 53vw);
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+  #codePanel .fname {
+    font-size: 11px; letter-spacing: .06em; color: rgba(255,216,235,.94);
+    padding-bottom: 6px; margin-bottom: 7px;
+    border-bottom: 1px solid rgba(255,190,220,.32);
+  }
+  #code { display: flex; font-size: clamp(8px, 2.12vw, 10.5px); line-height: 1.82; }
+  #code .nums {
+    flex: none; width: 1.7em; text-align: right; padding-right: .8em;
+    color: rgba(190,160,185,.5); white-space: pre;
+  }
+  #code .src { margin: 0; white-space: pre; color: rgba(247,234,242,.93); }
+  #code .cm { color: #9a8aa6; } #code .kw { color: #ff8fc0; }
+  #code .str { color: #ffd9ea; } #code .fn { color: #ffffff; }
+  #code .caret {
+    display: inline-block; width: 5px; height: 1.02em; margin-left: 1px;
+    vertical-align: -2px; background: #ff9ec7; border-radius: 1px;
+    box-shadow: 0 0 7px rgba(255,150,200,.85);
+    animation: blink .85s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- Merry Christmas, top right ---------- */
+  #merry {
+    position: absolute; z-index: 6; pointer-events: none; text-align: right;
+    top: max(20px, calc(env(safe-area-inset-top) + 10px)); right: 17px;
+    font-family: "Great Vibes", "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive; font-size: clamp(22px, 6.4vw, 36px);
+    line-height: 1.25; white-space: nowrap; padding-right: 2px;
+    background: linear-gradient(112deg, #ffffff 12%, #ffc9e1 52%, #ff8fc0 96%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 11px rgba(255,140,195,.5));
+    opacity: 0; transform: translateY(-7px); filter: blur(5px) drop-shadow(0 0 11px rgba(255,140,195,.5));
+    transition: opacity 1.9s ease, transform 1.9s ease, filter 1.9s ease;
+  }
+  #merry.show { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0 11px rgba(255,140,195,.5)); }
+
+  /* ---------- gift: refined pink box, fades away once the tree forms ---------- */
+  #giftWrap {
+    position: absolute; z-index: 5; left: 50%; bottom: 34%;
+    width: 52px; height: 52px; transform: translateX(-50%);
+    pointer-events: none;
+    transition: opacity 1.7s ease, transform 1.7s ease, filter 1.7s ease;
+    animation: giftBob 3.4s ease-in-out infinite;
+  }
+  @keyframes giftBob {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-2.5px); }
+  }
+  #giftWrap.open { animation: none; }
+  #giftWrap.vanish {
+    opacity: 0; filter: blur(4px);
+    transform: translateX(-50%) translateY(13px) scale(.78);
+  }
+  /* tiny sparkles hovering around the box */
+  #giftWrap::before, #giftWrap::after {
+    content: ""; position: absolute; border-radius: 50%; z-index: 3;
+    background: radial-gradient(circle, #ffffff 0 22%, rgba(255,190,220,.75) 48%, transparent 72%);
+    animation: giftSpark 2.3s ease-in-out infinite;
+  }
+  #giftWrap::before { left: 2px; top: 12px; width: 9px; height: 9px; }
+  #giftWrap::after { right: 1px; top: 24px; width: 7px; height: 7px; animation-delay: 1.15s; }
+  @keyframes giftSpark {
+    0%, 100% { opacity: .18; transform: scale(.7); }
+    50% { opacity: .95; transform: scale(1.15); }
+  }
+  #giftGlow {
+    position: absolute; left: 50%; top: 40%; width: 132px; height: 132px;
+    border-radius: 50%; transform: translate(-50%,-50%) scale(.25); opacity: 0;
+    background: radial-gradient(circle, rgba(255,238,248,.95), rgba(255,170,210,.38) 42%, transparent 70%);
+  }
+  #giftWrap.open #giftGlow { animation: burst 2s ease-out forwards; }
+  @keyframes burst {
+    0% { opacity: 0; transform: translate(-50%,-50%) scale(.25); }
+    22% { opacity: 1; }
+    100% { opacity: .3; transform: translate(-50%,-50%) scale(1.25); }
+  }
+  .gift-shadow {
+    position: absolute; left: 50%; bottom: -3px; width: 58px; height: 12px;
+    transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(0,0,0,.6), rgba(255,120,180,.16) 58%, transparent 74%);
+  }
+  .gift-box {
+    position: absolute; left: 50%; bottom: 0; width: 36px; height: 27px;
+    transform: translateX(-50%); border-radius: 4px 4px 5px 5px; overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 26%, rgba(255,255,255,.6) 0 1.1px, transparent 2px),
+      radial-gradient(circle at 78% 66%, rgba(255,255,255,.5) 0 1px, transparent 1.9px),
+      radial-gradient(circle at 66% 18%, rgba(255,255,255,.45) 0 .9px, transparent 1.7px),
+      radial-gradient(circle at 30% 80%, rgba(255,255,255,.4) 0 .9px, transparent 1.7px),
+      linear-gradient(152deg, #ffc2da 0%, #fb93bf 38%, #f266a4 72%, #dd4f90 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -9px 13px rgba(150,18,78,.36),
+                inset 6px 0 10px rgba(255,255,255,.22), inset -6px 0 10px rgba(160,25,85,.26),
+                0 9px 20px rgba(240,90,155,.34), 0 0 22px rgba(255,150,200,.22);
+  }
+  /* vertical ribbon */
+  .gift-box::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; z-index: 1;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ffd7e9, #ffffff 42%, #fff6fa 58%, #ffc9e0);
+    box-shadow: -1px 0 3px rgba(170,40,100,.28), 1px 0 3px rgba(170,40,100,.28),
+                0 0 6px rgba(255,255,255,.45);
+  }
+  /* horizontal ribbon + sheen */
+  .gift-box::after {
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background:
+      linear-gradient(112deg, rgba(255,255,255,.34), transparent 44%),
+      linear-gradient(to bottom, transparent 40%, rgba(255,215,233,.94) 40%,
+        #ffffff 50%, rgba(255,201,224,.94) 60%, transparent 60%);
+  }
+  .gift-lid {
+    position: absolute; left: 50%; bottom: 25px; width: 41px; height: 12px; z-index: 2;
+    transform: translateX(-50%); transform-origin: 12% 100%; border-radius: 4px;
+    background: linear-gradient(152deg, #ffd2e5, #ffa4c8 52%, #f473ab);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), inset 0 -5px 8px rgba(150,18,78,.3),
+                inset 6px 0 9px rgba(255,255,255,.25), 0 4px 11px rgba(0,0,0,.36),
+                0 0 14px rgba(255,150,200,.25);
+    transition: transform 1.15s cubic-bezier(.28,1.35,.38,1), opacity 1.15s ease;
+  }
+  .gift-lid::before {
+    content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 8px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, #ffd7e9, #ffffff 45%, #ffc9e0);
+    box-shadow: -1px 0 3px rgba(170,40,100,.25), 1px 0 3px rgba(170,40,100,.25);
+  }
+  .bow { position: absolute; left: 50%; top: -9px; width: 0; height: 0; z-index: 2; }
+  .bow i {
+    position: absolute; top: 0; width: 13px; height: 8.5px;
+    border-radius: 60% 60% 55% 55% / 80% 80% 60% 60%;
+    border: 1.6px solid #ffe9f3;
+    background: radial-gradient(ellipse at 50% 42%, rgba(255,255,255,.92), rgba(255,183,216,.55) 62%, rgba(255,140,195,.35));
+    box-shadow: 0 0 6px rgba(255,190,220,.8), inset 0 0 4px rgba(255,150,200,.55);
+  }
+  .bow i:first-child { right: 1.5px; transform: rotate(-26deg); }
+  .bow i:last-child { left: 1.5px; transform: rotate(26deg); }
+  .bow b {
+    position: absolute; left: -3px; top: 3px; width: 6px; height: 6px; z-index: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 32%, #ffffff, #ffb1d3 58%, #f45d9e);
+    box-shadow: 0 0 6px rgba(255,170,210,.85);
+  }
+  /* ribbon tails under the knot */
+  .bow::before, .bow::after {
+    content: ""; position: absolute; top: 7px; width: 5px; height: 10px;
+    background: linear-gradient(#fff0f7, #ffb9d8);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+    opacity: .92;
+  }
+  .bow::before { right: 2px; transform: rotate(17deg); transform-origin: top right; }
+  .bow::after { left: 2px; transform: rotate(-17deg); transform-origin: top left; }
+  #giftWrap.open .gift-lid {
+    transform: translateX(-118%) translateY(-20px) rotate(-44deg); opacity: .92;
+  }
+
+  /* ---------- add-photo button: the one light, quiet control ---------- */
+  #photoControls {
+    position: absolute; z-index: 10;
+    top: max(76px, calc(env(safe-area-inset-top) + 66px)); right: 16px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  /* faint clear-all text, only once photos exist; tap once to arm, again to clear */
+  #clearPhotos {
+    display: none; padding: 7px 6px; border: 0; background: none; cursor: pointer;
+    font: inherit; font-size: 10px; letter-spacing: .16em; white-space: nowrap;
+    color: rgba(255,216,235,.52); text-shadow: 0 1px 6px rgba(0,0,0,.65);
+    transition: color .35s ease, text-shadow .35s ease;
+  }
+  #clearPhotos.show { display: block; }
+  #clearPhotos.confirm {
+    color: #ffd3e6; text-shadow: 0 0 9px rgba(255,140,195,.75), 0 1px 6px rgba(0,0,0,.65);
+    animation: clearBreath 1.15s ease-in-out infinite;
+  }
+  @keyframes clearBreath { 50% { opacity: .55; } }
+  #clearPhotos:focus-visible { outline: 1.5px solid rgba(255,205,230,.85); outline-offset: 2px; border-radius: 6px; }
+  #addPhoto {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px 7px 11px; border-radius: 999px; cursor: pointer;
+    font: inherit; font-size: 11px; letter-spacing: .14em; color: #ffeef6;
+    background: linear-gradient(150deg, rgba(255,246,251,.24), rgba(255,205,228,.13));
+    border: 1px solid rgba(255,230,242,.42);
+    box-shadow: 0 6px 18px rgba(0,0,0,.34), 0 0 16px rgba(255,160,205,.18),
+                inset 0 1px 0 rgba(255,255,255,.35);
+    -webkit-backdrop-filter: blur(9px) saturate(1.25);
+    backdrop-filter: blur(9px) saturate(1.25);
+    text-shadow: 0 1px 6px rgba(0,0,0,.45);
+    opacity: .58; transform: translateY(-3px);
+    transition: opacity 1.3s ease, transform 1.3s ease, background .3s ease, box-shadow .3s ease;
+  }
+  #addPhoto.show { opacity: 1; transform: none; }
+  #addPhoto:active {
+    background: linear-gradient(150deg, rgba(255,246,251,.38), rgba(255,205,228,.24));
+    transform: scale(.96);
+  }
+  #addPhoto:focus-visible { outline: 1.5px solid rgba(255,205,230,.85); outline-offset: 2px; }
+  #addPhoto svg { flex: none; filter: drop-shadow(0 0 4px rgba(255,180,215,.8)); }
+  #addPhoto.pulse { animation: addPulse 1.15s ease-out 2; }
+  @keyframes addPulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,190,222,.55), 0 6px 18px rgba(0,0,0,.34); }
+    100% { box-shadow: 0 0 0 17px rgba(255,190,222,0), 0 6px 18px rgba(0,0,0,.34); }
+  }
+  #photoInput { display: none; }
+  /* theme dots: pink / gold / blue, tiny and quiet beside add-photo */
+  #themeDots { display:flex; align-items:center; gap:7px; margin-right:3px; padding:4px 2px; }
+  .theme-dot { width:13px; height:13px; padding:0; border-radius:50%; cursor:pointer;
+    border:1px solid rgba(255,255,255,.55); opacity:.62; transition:opacity .3s, transform .3s, box-shadow .3s; }
+  .theme-dot[data-theme="pink"] { background:radial-gradient(circle at 35% 32%,#fff,#ffb1d3 55%,#f45d9e); box-shadow:0 0 8px rgba(255,150,200,.55); }
+  .theme-dot[data-theme="gold"] { background:radial-gradient(circle at 35% 32%,#fffbe8,#ffd970 55%,#d98a1f); box-shadow:0 0 8px rgba(255,200,80,.55); }
+  .theme-dot[data-theme="blue"] { background:radial-gradient(circle at 35% 32%,#fff,#8fc0ff 55%,#3a6fd8); box-shadow:0 0 8px rgba(110,170,255,.6); }
+  .theme-dot.active { opacity:1; transform:scale(1.22); border-color:#fff;
+    box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 13px rgba(255,255,255,.55); }
+  .theme-dot:focus-visible { outline:1.5px solid rgba(255,255,255,.9); outline-offset:2px; }
+  body[data-theme="gold"] #stage { background:
+    radial-gradient(ellipse 130% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%),
+    linear-gradient(#01030f, #04102b 52%, #0a0d1e); }
+  body[data-theme="blue"] #stage { background:
+    radial-gradient(ellipse 90% 46% at 50% 64%, rgba(70,130,255,.20), transparent 64%),
+    radial-gradient(ellipse 72% 36% at 50% 22%, rgba(47,224,166,.13), transparent 66%),
+    radial-gradient(ellipse 130% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%),
+    linear-gradient(#010614, #031636 52%, #061a3d); }
+  body[data-theme="gold"] #merry { background:linear-gradient(112deg,#fff 12%,#ffe9b0 52%,#ffb52e 96%);
+    -webkit-background-clip:text; background-clip:text; }
+  body[data-theme="blue"] #merry { background:linear-gradient(112deg,#fff 12%,#bcd9ff 52%,#6a99de 96%);
+    -webkit-background-clip:text; background-clip:text; }
+  body[data-theme="gold"] #letter { color:#fff6e0; text-shadow:0 0 13px rgba(255,190,80,.45),0 1px 10px rgba(0,0,0,.85),0 0 26px rgba(0,0,0,.55); }
+  body[data-theme="blue"] #letter { color:#eef5ff; text-shadow:0 0 13px rgba(110,170,255,.5),0 1px 10px rgba(0,0,0,.85),0 0 26px rgba(0,0,0,.55); }
+  body[data-theme="gold"] #hint, body[data-theme="gold"] #gLabel { color:rgba(255,232,190,.68); }
+  body[data-theme="blue"] #hint, body[data-theme="blue"] #gLabel { color:rgba(205,228,255,.7); }
+  body[data-theme="gold"] #gDot { background:radial-gradient(circle at 38% 35%,#fff,#ffd970 58%,#d98a1f); box-shadow:0 0 10px rgba(255,200,80,.9),0 0 22px rgba(255,180,60,.45); }
+  body[data-theme="blue"] #gDot { background:radial-gradient(circle at 38% 35%,#fff,#8fc0ff 58%,#3a6fd8); box-shadow:0 0 10px rgba(110,170,255,.9),0 0 22px rgba(80,140,255,.45); }
+  @media (min-width: 760px) { #photoControls { right: 5vw; } }
+
+  /* ---------- photo cards the viewer adds, hung on the tree ---------- */
+  .photo-card {
+    position: absolute; z-index: 7; left: 0; top: 0;
+    width: var(--card-w, 40px);
+    padding: 0; background: none; border: 0; border-radius: 7px;
+    cursor: pointer; opacity: 0; overflow: visible;
+    box-shadow: 0 14px 30px rgba(0,0,0,.58), 0 3px 10px rgba(0,0,0,.45);
+    will-change: transform;
+    -webkit-touch-callout: none;
+    transition: filter .25s ease, box-shadow .25s ease;
+  }
+  .photo-card.pressing { filter: brightness(1.12) !important; }
+  .photo-card.dying { pointer-events: none; }
+  /* enlarged invisible tap zone around each card */
+  .photo-card .hit { position: absolute; inset: -15px; border-radius: 10px; }
+  #stage.zoom-open .photo-card { filter: blur(2px) brightness(.7) saturate(1.05) !important; }
+  .photo-card img {
+    display: block; width: 100%; aspect-ratio: var(--card-aspect, 4/5); object-fit: cover;
+    border-radius: 7px; background: #2a1622;
+    pointer-events: none;
+  }
+  @media (min-width: 700px) {
+    #codePanel { left: 4vw; width: min(250px, 34vw); }
+    #code { font-size: 11px; }
+    #merry { right: 4vw; font-size: clamp(30px, 4.6vw, 44px); }
+    #photoControls { right: 4vw; }
+    #letter { width: min(540px, 88vw); }
+    #letter .body { font-size: 18px; }
+    #letter .to, #letter .sign { font-size: 20px; }
+    #photoZoom { width: min(430px, 58vw); top: 43%; }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    #letter { bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #letter .body { font-size: 13.5px; line-height: 1.45; }
+    #letter .to, #letter .sign { font-size: 14px; }
+    #photoZoom { width: min(340px, 44vw); top: 46%; }
+    #photoZoom img { max-height: 72dvh; }
+  }
+
+  /* enlarged photo */
+  #photoDim {
+    position: absolute; inset: 0; z-index: 11; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse 78% 56% at 50% 42%, rgba(58,22,34,.16), rgba(4,1,6,.72) 100%);
+    transition: opacity .5s ease;
+  }
+  #photoDim.open { opacity: 1; }
+  #photoZoom {
+    position: absolute; z-index: 12; left: 50%; top: 42%; width: min(380px, 82vw);
+    padding: 0; background: none; border: 0;
+    border-radius: 10px; pointer-events: none;
+    box-shadow: 0 30px 70px rgba(0,0,0,.72), 0 0 42px rgba(255,160,205,.35);
+    opacity: 0; transform: translate(-50%,-50%) scale(.42) rotate(-3deg);
+    transition: opacity .55s cubic-bezier(.22,1,.36,1), transform .62s cubic-bezier(.22,1.15,.36,1);
+  }
+  #photoZoom.open { opacity: 1; transform: translate(-50%,-50%) scale(var(--zoom-scale, 1)) rotate(-2deg); }
+  #photoZoom img {
+    display: block; width: 100%; aspect-ratio: var(--zoom-aspect, 4/5); max-height: 64dvh; object-fit: cover;
+    border-radius: 10px; background: #2a1622;
+  }
+  /* light little × on the enlarged photo's corner: delete this one */
+  #zoomDelete {
+    position: absolute; top: -11px; right: -11px; z-index: 2;
+    width: 27px; height: 27px; padding: 0; border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #b34a7c; pointer-events: none;
+    background: linear-gradient(155deg, rgba(255,253,253,.96), rgba(255,228,241,.92));
+    border: 1px solid rgba(255,205,226,.9);
+    box-shadow: 0 5px 14px rgba(0,0,0,.42), 0 0 13px rgba(255,160,205,.4),
+                inset 0 1px 0 rgba(255,255,255,.9);
+    transition: transform .18s ease, background .18s ease;
+  }
+  #photoZoom.open #zoomDelete { pointer-events: auto; }
+  #zoomDelete:active { transform: scale(.88); background: linear-gradient(155deg, #fff, #ffd7e9); }
+  #zoomDelete:focus-visible { outline: 1.5px solid rgba(255,170,210,.95); outline-offset: 2px; }
+
+  /* ---------- blessing letter, below the tree ---------- */
+  #letter {
+    position: absolute; z-index: 8; left: 50%; width: min(430px, 92vw);
+    transform: translateX(-50%) translateY(12px); pointer-events: none;
+    bottom: calc(30px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    font-family: "Zhi Mang Xing", "Ma Shan Zheng", "Kaiti SC", "STKaiti", KaiTi, "PingFang SC", cursive;
+    color: #ffeef6;
+    text-shadow: 0 0 13px rgba(255,150,200,.42), 0 1px 10px rgba(0,0,0,.82), 0 0 26px rgba(0,0,0,.55);
+    opacity: 0; transition: opacity 1.9s ease, transform 1.9s ease;
+  }
+  #letter.show { opacity: 1; transform: translateX(-50%); }
+  #letter .to { text-align: left; font-size: clamp(15px, 4.25vw, 19px); letter-spacing: .06em; margin-bottom: 5px; }
+  #letter .body { text-align: center; font-size: clamp(14.5px, 4vw, 17.5px); line-height: 1.64; letter-spacing: .05em; }
+  #letter .sign { text-align: right; font-size: clamp(15px, 4.25vw, 19px); letter-spacing: .1em; margin-top: 3px; }
+  #letter .ln { display: block; opacity: 0; transform: translateY(5px); transition: opacity 1.1s ease, transform 1.1s ease; }
+  #letter.show .ln { opacity: 1; transform: none; }
+  /* the letter is split across the three colours: pink carries the
+     opening (through 谢谢你), gold the middle (through 平安就好),
+     blue the closing and the signature. Switching colour swaps the
+     part in place — same block, font and position below the tree. */
+  #letter [data-part="2"], #letter [data-part="3"] { display: none; }
+  body[data-theme="gold"] #letter [data-part="1"],
+  body[data-theme="gold"] #letter [data-part="3"],
+  body[data-theme="blue"] #letter [data-part="1"],
+  body[data-theme="blue"] #letter [data-part="2"] { display: none; }
+  body[data-theme="gold"] #letter [data-part="2"],
+  body[data-theme="blue"] #letter [data-part="3"] { display: block; }
+  body[data-theme="pink"] #letter [data-part="1"],
+  body[data-theme="gold"] #letter [data-part="2"],
+  body[data-theme="blue"] #letter [data-part="3"] { animation: letterPartIn 1.1s ease both; }
+  @keyframes letterPartIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (max-height: 720px) {
+    #letter .body { font-size: 14.5px; line-height: 1.56; }
+    #letter .to, #letter .sign { font-size: 15px; }
+  }
+
+  /* ---------- one faint touch hint ---------- */
+  #hint {
+    position: absolute; z-index: 8; left: 0; right: 0; text-align: center;
+    pointer-events: none; white-space: nowrap;
+    bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    font-size: clamp(8.5px, 2.55vw, 10px); line-height: 1.3; letter-spacing: .12em; color: rgba(255,216,235,.62);
+    opacity: 0; transition: opacity 1.4s ease;
+  }
+  #hint.show { opacity: 1; }
+  #hint.dim { opacity: .34; }
+
+  /* ---------- gesture indicator: a small glowing dot, NO camera preview ---------- */
+  #gestureDot {
+    position: absolute; z-index: 9; pointer-events: none;
+    right: 16px; top: max(112px, calc(env(safe-area-inset-top) + 102px));
+    display: flex; align-items: center; gap: 7px;
+    opacity: 0; transform: translateY(5px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  #gestureDot.on { opacity: 1; transform: none; }
+  #gDot {
+    flex: none; width: 8px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #ffffff, #ff9ec7 58%, #f45d9e);
+    box-shadow: 0 0 10px rgba(255,150,200,.9), 0 0 22px rgba(255,120,185,.45);
+    opacity: .45; transition: opacity .35s ease, transform .12s ease;
+  }
+  #gestureDot.searching #gDot { animation: gPulse 1.5s ease-in-out infinite; }
+  #gestureDot.seen #gDot { opacity: 1; transform: scale(1.45); }
+  @keyframes gPulse { 0%, 100% { opacity: .28; transform: scale(.85); } 50% { opacity: .8; transform: scale(1.12); } }
+  #gLabel {
+    font-size: 10px; letter-spacing: .14em; color: rgba(255,216,235,.78);
+    text-shadow: 0 1px 6px rgba(0,0,0,.7); white-space: nowrap;
+  }
+  /* no fingertip cursor anywhere: while choosing, the highlighted photo
+     card itself is the only selection feedback */
+  /* the camera feed itself is never shown. It keeps a real size and stays
+     in the rendering tree (fully transparent, no pointer events): a 2px /
+     z-index:-1 video is optimised away by some mobile browsers, which then
+     never deliver frames to the recogniser even after permission is granted. */
+  #camVideo {
+    position: fixed; left: 0; bottom: 0; width: 240px; height: 180px;
+    opacity: 0; pointer-events: none; z-index: 0;
+  }
+
+  /* ---------- explicit gesture button: the tap that asks for the camera ----------
+     A clear pill above the letter, shown once the tree has formed and
+     gestures are off. Tapping it requests the camera synchronously inside
+     the click, so the permission prompt belongs to that tap. */
+  #gestureBtn {
+    position: absolute; z-index: 13; left: 50%;
+    bottom: calc(182px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translateX(-50%) translateY(8px);
+    display: none; align-items: center; gap: 7px;
+    padding: 13px 24px 13px 20px; min-height: 48px; border-radius: 999px; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    font: inherit; font-size: 14px; letter-spacing: .12em; white-space: nowrap; color: #ffeef6;
+    background: linear-gradient(150deg, rgba(255,246,251,.30), rgba(255,205,228,.16));
+    border: 1px solid rgba(255,230,242,.55);
+    box-shadow: 0 8px 22px rgba(0,0,0,.42), 0 0 20px rgba(255,160,205,.28),
+                inset 0 1px 0 rgba(255,255,255,.4);
+    -webkit-backdrop-filter: blur(10px) saturate(1.25);
+    backdrop-filter: blur(10px) saturate(1.25);
+    text-shadow: 0 1px 6px rgba(0,0,0,.5);
+    transition: background .3s ease;
+    animation: gestureBtnBreath 2.8s ease-in-out infinite, gestureFadeIn .9s ease;
+  }
+  #gestureBtn.show { display: inline-flex; transform: translateX(-50%); }
+  @keyframes gestureFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  #gestureBtn:active { background: linear-gradient(150deg, rgba(255,246,251,.46), rgba(255,205,228,.3)); }
+  #gestureBtn:disabled { cursor: default; animation: none; }
+  #gestureBtn:focus-visible { outline: 1.5px solid rgba(255,205,230,.9); outline-offset: 2px; }
+  #gestureBtn svg { flex: none; filter: drop-shadow(0 0 4px rgba(255,180,215,.85)); }
+  @keyframes gestureBtnBreath {
+    0%, 100% { box-shadow: 0 8px 22px rgba(0,0,0,.42), 0 0 14px rgba(255,160,205,.2), inset 0 1px 0 rgba(255,255,255,.4); }
+    50% { box-shadow: 0 8px 22px rgba(0,0,0,.42), 0 0 28px rgba(255,160,205,.45), inset 0 1px 0 rgba(255,255,255,.4); }
+  }
+  body[data-theme="gold"] #gestureBtn { color: #fff6e0; border-color: rgba(255,232,190,.55); }
+  body[data-theme="blue"] #gestureBtn { color: #eef5ff; border-color: rgba(205,228,255,.55); }
+
+  /* failure reason, readable, with the touch way to play underneath it */
+  #gestureMsg {
+    position: absolute; z-index: 10; left: 50%;
+    bottom: calc(234px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translateX(-50%) translateY(8px);
+    display: none;
+    width: min(430px, 90vw); padding: 13px 17px 12px; border-radius: 16px;
+    text-align: center; pointer-events: none;
+    background: rgba(18,8,20,.78);
+    border: 1px solid rgba(255,205,230,.34);
+    box-shadow: 0 14px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+    -webkit-backdrop-filter: blur(12px) saturate(1.2);
+    backdrop-filter: blur(12px) saturate(1.2);
+    animation: gestureFadeIn .55s ease;
+  }
+  #gestureMsg.show { display: block; transform: translateX(-50%); }
+  #gestureMsg .why { font-size: 13px; line-height: 1.65; letter-spacing: .04em; color: #fff2f8; }
+  #gestureMsg .touch { margin-top: 6px; font-size: 11.5px; line-height: 1.6; letter-spacing: .06em; color: rgba(255,216,235,.78); }
+  @media (max-height: 720px) {
+    #gestureBtn { bottom: calc(168px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #gestureMsg { bottom: calc(218px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    #gestureBtn { bottom: calc(122px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); padding: 10px 18px 10px 15px; min-height: 44px; font-size: 13px; }
+    #gestureMsg { bottom: calc(168px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  }
+  @media (prefers-reduced-motion: reduce) { #gestureBtn { animation: none; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    #giftWrap, #giftWrap::before, #giftWrap::after { animation: none; }
+    #code .caret { animation: none; }
+    #gestureDot.searching #gDot { animation: none; }
+    #letter [data-part] { animation: none; }
+  }
+
+  /* ---------- opening cover: a Christmas envelope under a snowy night sky ----------
+     The tree stage stays hidden and its clock unstarted until the envelope
+     opens, so neither the tree animation nor the camera runs behind it. */
+  body.cover-on #photoControls { display: none; }
+  body.cover-on #giftWrap, body.cover-on #giftWrap::before,
+  body.cover-on #giftWrap::after, body.cover-on #code .caret {
+    animation-play-state: paused;
+  }
+  #cover {
+    position: fixed; inset: 0; height: 100dvh; z-index: 50; overflow: hidden; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) 20px
+             calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:
+      radial-gradient(ellipse 82% 42% at 50% 56%, rgba(214,164,65,.16), transparent 64%),
+      radial-gradient(ellipse 54% 32% at 50% 32%, rgba(46,106,74,.20), transparent 68%),
+      radial-gradient(ellipse 130% 90% at 50% 45%, transparent 50%, rgba(0,0,0,.62) 100%),
+      linear-gradient(#03100b, #071a12 52%, #0a1210);
+    transition: opacity .95s ease, transform .95s ease;
+    -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+  }
+  #cover:focus-visible { outline: 1.5px solid rgba(232,197,120,.8); outline-offset: -6px; }
+  #cover.leaving { opacity: 0; transform: scale(1.045); pointer-events: none; }
+  /* two quiet layers of stars, breathing out of phase */
+  #cover::before, #cover::after, #passGate::before, #passGate::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+  }
+  #cover::before, #passGate::before {
+    background-image:
+      radial-gradient(circle at 8% 12%, rgba(255,255,255,.92) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 22% 6%, rgba(255,240,205,.8) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 38% 14%, rgba(255,255,255,.65) 0 .8px, transparent 1.4px),
+      radial-gradient(circle at 57% 7%, rgba(255,255,255,.9) 0 1.1px, transparent 1.8px),
+      radial-gradient(circle at 71% 16%, rgba(255,240,205,.7) 0 .9px, transparent 1.5px),
+      radial-gradient(circle at 86% 9%, rgba(255,255,255,.95) 0 1px, transparent 1.7px),
+      radial-gradient(circle at 94% 24%, rgba(255,255,255,.6) 0 .8px, transparent 1.4px),
+      radial-gradient(circle at 5% 34%, rgba(255,240,205,.65) 0 .9px, transparent 1.5px),
+      radial-gradient(circle at 91% 46%, rgba(255,255,255,.7) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 12% 68%, rgba(255,255,255,.55) 0 .8px, transparent 1.4px),
+      radial-gradient(circle at 88% 74%, rgba(255,240,205,.6) 0 .9px, transparent 1.5px),
+      radial-gradient(circle at 30% 88%, rgba(255,255,255,.5) 0 .8px, transparent 1.4px),
+      radial-gradient(circle at 66% 92%, rgba(255,255,255,.55) 0 .9px, transparent 1.5px),
+      radial-gradient(circle at 46% 26%, rgba(255,255,255,.5) 0 .7px, transparent 1.3px);
+    animation: starBreath 4.6s ease-in-out infinite;
+  }
+  #cover::after, #passGate::after {
+    background-image:
+      radial-gradient(circle at 15% 22%, rgba(255,255,255,.75) 0 .8px, transparent 1.4px),
+      radial-gradient(circle at 48% 10%, rgba(255,240,205,.85) 0 1px, transparent 1.6px),
+      radial-gradient(circle at 79% 28%, rgba(255,255,255,.8) 0 .9px, transparent 1.5px),
+      radial-gradient(circle at 3% 52%, rgba(255,255,255,.6) 0 .8px, transparent 1.4px),
+      radial-gradient(circle at 96% 60%, rgba(255,240,205,.7) 0 .9px, transparent 1.5px),
+      radial-gradient(circle at 20% 82%, rgba(255,255,255,.55) 0 .8px, transparent 1.4px),
+      radial-gradient(circle at 78% 86%, rgba(255,255,255,.6) 0 .9px, transparent 1.5px),
+      radial-gradient(circle at 60% 20%, rgba(255,255,255,.55) 0 .7px, transparent 1.3px),
+      radial-gradient(circle at 33% 34%, rgba(255,240,205,.5) 0 .7px, transparent 1.3px);
+    animation: starBreath 5.8s ease-in-out -2.4s infinite;
+  }
+  @keyframes starBreath { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+
+  /* falling snow: two tiled dot layers drifting down at different speeds */
+  .cover-snow {
+    position: absolute; inset: -240px 0 0; pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(255,252,244,.95) 0 1.6px, transparent 2.4px),
+      radial-gradient(circle, rgba(255,252,244,.75) 0 1.2px, transparent 2px),
+      radial-gradient(circle, rgba(255,246,220,.85) 0 2px, transparent 3px),
+      radial-gradient(circle, rgba(255,252,244,.6) 0 1px, transparent 1.8px),
+      radial-gradient(circle, rgba(255,252,244,.8) 0 1.4px, transparent 2.2px),
+      radial-gradient(circle, rgba(255,246,220,.55) 0 .9px, transparent 1.6px);
+    background-size: 190px 230px, 260px 300px, 340px 390px, 150px 180px, 300px 340px, 220px 260px;
+    background-position: 12px 30px, 90px 120px, 170px 60px, 50px 160px, 230px 200px, 140px 10px;
+    animation: snowFall 17s linear infinite;
+  }
+  .cover-snow.far { opacity: .45; filter: blur(.6px); animation-duration: 29s; animation-direction: reverse; }
+  @keyframes snowFall {
+    from { transform: translate3d(0,-120px,0); }
+    to { transform: translate3d(-26px,120px,0); }
+  }
+  #cover.opening .cover-snow { opacity: 0; transition: opacity .6s ease; }
+
+  .env-scene {
+    position: relative; z-index: 1;
+    width: min(60vw, 280px);
+    animation: envFloat 5.2s ease-in-out infinite;
+  }
+  @keyframes envFloat {
+    0%, 100% { transform: translateY(0) rotate(-.4deg); }
+    50% { transform: translateY(-7px) rotate(.4deg); }
+  }
+  #cover.opening .env-scene { animation: none; }
+  /* soft pink halo + ground shadow */
+  .env-scene::before {
+    content: ""; position: absolute; left: 50%; top: 46%; width: 135%; aspect-ratio: 1;
+    transform: translate(-50%,-50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(232,197,120,.30), rgba(190,140,50,.12) 46%, transparent 68%);
+    animation: haloBreath 4.4s ease-in-out infinite;
+  }
+  @keyframes haloBreath { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+  .env-scene::after {
+    content: ""; position: absolute; left: 50%; bottom: -28px; width: 78%; height: 26px;
+    transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(ellipse, rgba(0,0,0,.66), rgba(214,164,65,.12) 58%, transparent 74%);
+  }
+  /* tiny four-point sparkles drifting around the envelope */
+  .env-spark {
+    position: absolute; z-index: 2; pointer-events: none; color: #f0d48a;
+    filter: drop-shadow(0 0 6px rgba(232,197,120,.9));
+    animation: sparkTwinkle 3.1s ease-in-out infinite;
+  }
+  .env-spark.s1 { left: -6%; top: 2%; width: 12px; }
+  .env-spark.s2 { right: -5%; top: 34%; width: 9px; animation-delay: 1.1s; }
+  .env-spark.s3 { left: 2%; bottom: -12%; width: 8px; animation-delay: 2s; }
+  @keyframes sparkTwinkle {
+    0%, 100% { opacity: .15; transform: scale(.72) rotate(0deg); }
+    50% { opacity: .95; transform: scale(1.12) rotate(24deg); }
+  }
+
+  .envelope {
+    position: relative; width: 100%; aspect-ratio: 1.58;
+    perspective: 1100px;
+    filter: drop-shadow(0 22px 38px rgba(0,0,0,.6)) drop-shadow(0 0 22px rgba(214,164,65,.18));
+  }
+  .env-back {
+    position: absolute; inset: 0; z-index: 1; border-radius: 10px;
+    background: linear-gradient(160deg, #f3e7c8, #ead9ae 58%, #e0c892);
+    box-shadow: inset 0 0 0 1px rgba(150,116,52,.4), inset 0 14px 26px rgba(120,88,30,.18);
+  }
+  /* the letter inside: rises out of the pocket once the flap opens */
+  .env-letter {
+    position: absolute; z-index: 2; left: 4.5%; right: 4.5%; top: 5%; height: 90%;
+    border-radius: 7px; text-align: center; padding-top: 9%;
+    background:
+      linear-gradient(rgba(150,116,52,.28) 1px, transparent 1px) 0 58% / 68% 17% no-repeat,
+      linear-gradient(168deg, #fffdf4, #fbf3dc 62%, #f4e7c6);
+    background-position: center 58%, 0 0;
+    box-shadow: 0 4px 16px rgba(90,64,20,.22), inset 0 0 0 1px rgba(190,155,80,.45);
+    transition: transform 1.05s cubic-bezier(.3,.9,.35,1) .78s;
+  }
+  .env-letter .script {
+    font-family: "Great Vibes", "Snell Roundhand", cursive;
+    font-size: clamp(18px, 5.4vw, 24px); line-height: 1.2;
+    background: linear-gradient(112deg, #7c1d2e, #a52a3c 55%, #6d1626);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .env-letter svg { display: block; margin: 7px auto 0; }
+  #cover.opening .env-letter { transform: translateY(-63%) scale(1.015); }
+  /* front pocket: side + bottom folds in slightly different paper shades */
+  .env-fold { position: absolute; inset: 0; border-radius: 10px; pointer-events: none; }
+  .env-fold.left {
+    z-index: 3; clip-path: polygon(0 0, 53% 54%, 0 100%);
+    background: linear-gradient(100deg, #fdf8ea, #f6ead0 72%, #eedcb4);
+  }
+  .env-fold.right {
+    z-index: 3; clip-path: polygon(100% 0, 47% 54%, 100% 100%);
+    background: linear-gradient(260deg, #fdf8ea, #f6ead0 72%, #eedcb4);
+  }
+  .env-fold.bottom {
+    z-index: 4; clip-path: polygon(0 100%, 50% 40%, 100% 100%);
+    background: linear-gradient(178deg, #fffdf4, #f8eed6 55%, #efdfba);
+    filter: drop-shadow(0 -4px 6px rgba(120,88,30,.30));
+  }
+  /* hairline seams where the folds meet */
+  .env-seams {
+    position: absolute; inset: 0; z-index: 5; border-radius: 10px; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(150,116,52,.45);
+    transition: opacity .45s ease;
+  }
+  /* top flap: folds up and back around its top edge */
+  .env-flap {
+    position: absolute; z-index: 6; left: 0; right: 0; top: 0; height: 59%;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    border-radius: 10px 10px 0 0;
+    background:
+      repeating-linear-gradient(115deg, rgba(232,197,120,.07) 0 1px, transparent 1px 9px),
+      linear-gradient(176deg, #27573f, #1b4330 55%, #123324);
+    filter: drop-shadow(0 6px 8px rgba(6,26,17,.45));
+    transform-origin: 50% 0;
+    transition: transform .95s cubic-bezier(.55,.06,.3,1) .18s, z-index 0s .62s;
+    backface-visibility: hidden;
+  }
+  #cover.opening .env-flap { transform: rotateX(178deg); z-index: 0; }
+  /* fine double frame printed on the closed envelope; fades as it opens */
+  .env-frame {
+    position: absolute; inset: 8px; z-index: 7; border-radius: 5px; pointer-events: none;
+    border: 1px solid rgba(196,154,74,.75);
+    box-shadow: inset 0 0 0 3px rgba(255,253,244,.28), inset 0 0 0 4px rgba(196,154,74,.4);
+    transition: opacity .45s ease;
+  }
+  #cover.opening .env-frame, #cover.opening .env-seams { opacity: 0; }
+  /* wax seal with a heart, holding the flap shut */
+  .env-seal {
+    position: absolute; z-index: 8; left: 50%; top: 59%;
+    width: clamp(40px, 11.5vw, 48px); aspect-ratio: 1;
+    transform: translate(-50%,-50%);
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 47% 53% 52% 48% / 52% 46% 54% 48%;
+    background: radial-gradient(circle at 36% 30%, #b23a48, #8e1f2f 52%, #6d1220 82%, #540c18);
+    box-shadow: 0 7px 18px rgba(40,4,10,.5), 0 0 16px rgba(160,40,55,.35),
+                inset 0 2px 5px rgba(255,205,190,.4), inset 0 -6px 10px rgba(50,4,12,.55);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+  .env-seal::before {
+    content: ""; position: absolute; inset: 5px; border-radius: 50%;
+    border: 1.2px solid rgba(240,212,138,.55);
+    box-shadow: inset 0 1px 3px rgba(50,4,12,.45);
+  }
+  .env-seal svg { filter: drop-shadow(0 1px 2px rgba(50,4,12,.6)); }
+  #cover.opening .env-seal { opacity: 0; transform: translate(-50%,-50%) scale(1.28); }
+  /* the addressee, handwritten across the lower pocket */
+  .env-to {
+    position: absolute; z-index: 8; left: 0; right: 0; bottom: 7.5%;
+    text-align: center; transform: rotate(-1.6deg); pointer-events: none;
+    font-family: "Zhi Mang Xing", "Ma Shan Zheng", "Kaiti SC", "STKaiti", KaiTi, cursive;
+    font-size: clamp(20px, 5.8vw, 26px); letter-spacing: .05em; line-height: 1.25;
+    color: #1e4633;
+    text-shadow: 0 1px 0 rgba(255,253,244,.8);
+  }
+  /* postage stamp on the green flap, perforated cream edge, gold pine */
+  .env-stamp {
+    position: absolute; z-index: 8; top: 7%; right: 5.5%;
+    width: 34px; height: 42px; padding: 3px; border-radius: 2px;
+    background: #fffdf4; transform: rotate(2.5deg);
+    box-shadow: 0 3px 9px rgba(4,20,13,.45);
+    transition: opacity .4s ease;
+  }
+  .env-stamp::before {
+    content: ""; position: absolute; inset: -3px; border-radius: 3px;
+    background-image: radial-gradient(circle, #fffdf4 0 2.2px, transparent 2.8px);
+    background-size: 7px 7px; background-position: -2px -2px; z-index: -1;
+  }
+  .env-stamp .in {
+    height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    background: linear-gradient(165deg, #7c1d2e, #5c1220);
+    box-shadow: inset 0 0 0 1px rgba(240,212,138,.65);
+    color: #f0d48a; font-family: Georgia, "Times New Roman", serif;
+    font-size: 6.5px; letter-spacing: .14em; text-indent: .14em; line-height: 1;
+  }
+  /* holly sprig tucked over the top-left corner */
+  .env-holly {
+    position: absolute; z-index: 9; left: -16px; top: -15px; width: 64px;
+    transform: rotate(-14deg); pointer-events: none;
+    filter: drop-shadow(0 4px 7px rgba(4,20,13,.5));
+    transition: opacity .4s ease;
+  }
+  .env-holly.small { left: auto; right: -13px; top: auto; bottom: -13px; width: 46px; transform: rotate(158deg); }
+  #cover.opening .env-stamp, #cover.opening .env-holly { opacity: 0; }
+  .cover-hint {
+    position: relative; z-index: 1; margin-top: 46px; text-align: center;
+    font-size: 11px; letter-spacing: .42em; text-indent: .42em;
+    color: rgba(245,231,196,.72); text-shadow: 0 1px 8px rgba(0,0,0,.7);
+    animation: hintBreath 2.8s ease-in-out infinite;
+    transition: opacity .4s ease;
+  }
+  @keyframes hintBreath { 0%, 100% { opacity: .42; } 50% { opacity: .92; } }
+  #cover.opening .cover-hint { opacity: 0; animation: none; }
+  @media (min-width: 700px) {
+    .env-scene { width: min(320px, 44vw); }
+    .env-to { font-size: 29px; }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .env-scene { width: min(280px, 42vh); }
+    .cover-hint { margin-top: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .env-scene, .env-scene::before, .env-spark, .cover-snow, #cover::before, #cover::after,
+    .cover-hint { animation: none; }
+    .env-flap, .env-letter, .env-seal, #cover { transition-duration: .15s; transition-delay: 0s; }
+  }
+
+
+  /* ---------- password gate: same snowy green night as the envelope ---------- */
+  #passGate {
+    position: fixed; inset: 0; height: 100dvh; z-index: 60; overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(20px + env(safe-area-inset-top, 0px)) 20px
+             calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:
+      radial-gradient(ellipse 82% 42% at 50% 52%, rgba(214,164,65,.15), transparent 64%),
+      radial-gradient(ellipse 54% 32% at 50% 30%, rgba(46,106,74,.20), transparent 68%),
+      radial-gradient(ellipse 130% 90% at 50% 45%, transparent 50%, rgba(0,0,0,.62) 100%),
+      linear-gradient(#03100b, #071a12 52%, #0a1210);
+    transition: opacity .85s ease, transform .85s ease;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  }
+  #passGate.leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  .gate-card {
+    position: relative; z-index: 1; text-align: center;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .gate-seal {
+    width: 54px; height: 54px; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: center; position: relative;
+    border-radius: 47% 53% 52% 48% / 52% 46% 54% 48%;
+    background: radial-gradient(circle at 36% 30%, #b23a48, #8e1f2f 52%, #6d1220 82%, #540c18);
+    box-shadow: 0 9px 22px rgba(40,4,10,.5), 0 0 20px rgba(160,40,55,.35),
+                inset 0 2px 5px rgba(255,205,190,.4), inset 0 -6px 10px rgba(50,4,12,.55);
+    animation: envFloat 5.2s ease-in-out infinite;
+  }
+  .gate-seal::before {
+    content: ""; position: absolute; inset: 6px; border-radius: 50%;
+    border: 1.2px solid rgba(240,212,138,.55);
+  }
+  .gate-script {
+    font-family: "Great Vibes", "Snell Roundhand", cursive;
+    font-size: clamp(26px, 7vw, 34px); line-height: 1.2; padding: 0 6px;
+    background: linear-gradient(112deg, #fff6dd 8%, #f0d48a 55%, #c99b3f 96%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 10px rgba(214,164,65,.35));
+  }
+  .gate-title {
+    margin-top: 8px; font-size: 15px; letter-spacing: .5em; text-indent: .5em;
+    color: rgba(245,231,196,.92); text-shadow: 0 1px 8px rgba(0,0,0,.7);
+  }
+  .gate-dots { display: flex; gap: 18px; margin: 24px 0 6px; }
+  .gate-dots i {
+    width: 13px; height: 13px; border-radius: 50%;
+    border: 1.5px solid rgba(232,197,120,.65);
+    background: rgba(255,253,244,.06);
+    transition: background .25s ease, box-shadow .25s ease, transform .25s ease, border-color .25s ease;
+  }
+  .gate-dots i.on {
+    background: radial-gradient(circle at 38% 35%, #fff6dd, #f0d48a 60%, #c99b3f);
+    border-color: rgba(240,212,138,.95);
+    box-shadow: 0 0 12px rgba(232,197,120,.8);
+    transform: scale(1.12);
+  }
+  #passGate.error .gate-dots { animation: gateShake .45s ease; }
+  #passGate.error .gate-dots i { border-color: rgba(232,140,150,.9); }
+  #passGate.error .gate-dots i.on {
+    background: radial-gradient(circle at 38% 35%, #ffd9de, #c04a5a 65%, #8e1f2f);
+    box-shadow: 0 0 12px rgba(192,74,90,.7);
+  }
+  @keyframes gateShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); } 40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); } 80% { transform: translateX(3px); }
+  }
+  .gate-hint {
+    min-height: 18px; margin: 4px 0 16px; font-size: 11.5px;
+    letter-spacing: .28em; text-indent: .28em; color: rgba(245,231,196,.55);
+    transition: color .3s ease;
+  }
+  #passGate.error .gate-hint { color: rgba(255,190,198,.92); }
+  .gate-pad {
+    display: grid; grid-template-columns: repeat(3, 68px); gap: 13px 20px;
+  }
+  .gate-key {
+    width: 68px; height: 68px; border-radius: 50%; cursor: pointer;
+    font: inherit; font-size: 25px; font-weight: 300; color: #fdf6e0;
+    background: radial-gradient(circle at 36% 30%, rgba(255,253,244,.13), rgba(255,253,244,.045) 68%);
+    border: 1px solid rgba(232,197,120,.38);
+    box-shadow: inset 0 1px 0 rgba(255,253,244,.22), 0 6px 16px rgba(0,0,0,.35);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    text-shadow: 0 1px 6px rgba(0,0,0,.6);
+    transition: transform .14s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    touch-action: manipulation;
+  }
+  .gate-key:active, .gate-key.pressed {
+    transform: scale(.92);
+    background: radial-gradient(circle at 36% 30%, rgba(240,212,138,.42), rgba(214,164,65,.16) 70%);
+    border-color: rgba(240,212,138,.9);
+    box-shadow: 0 0 18px rgba(232,197,120,.45), inset 0 1px 0 rgba(255,253,244,.4);
+  }
+  .gate-key:focus-visible { outline: 1.5px solid rgba(240,212,138,.9); outline-offset: 3px; }
+  .gate-key.ghost { visibility: hidden; pointer-events: none; }
+  .gate-key.del { font-size: 19px; color: rgba(245,231,196,.85); }
+  @media (min-width: 700px) {
+    .gate-seal { width: 62px; height: 62px; }
+    .gate-title { font-size: 16.5px; }
+    .gate-pad { grid-template-columns: repeat(3, 78px); gap: 16px 26px; }
+    .gate-key { width: 78px; height: 78px; font-size: 28px; }
+    .gate-dots i { width: 14px; height: 14px; }
+  }
+  @media (orientation: landscape) and (max-height: 600px) {
+    .gate-seal { width: 42px; height: 42px; margin-bottom: 8px; }
+    .gate-script { font-size: 24px; }
+    .gate-title { margin-top: 4px; font-size: 13.5px; }
+    .gate-dots { margin: 14px 0 2px; }
+    .gate-hint { margin-bottom: 10px; min-height: 15px; }
+    .gate-pad { grid-template-columns: repeat(3, 52px); gap: 9px 16px; }
+    .gate-key { width: 52px; height: 52px; font-size: 21px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gate-seal, #passGate::before, #passGate::after { animation: none; }
+    #passGate.error .gate-dots { animation: none; }
+    #passGate { transition-duration: .15s; }
+  }
+
+  /* ---------- tablet layout (kept last so it wins over the phone rules) ----------
+     Wider letter and photo, controls aligned to the same right margin,
+     and finger-sized touch targets around the small theme dots. */
+  @media (min-width: 700px) {
+    #codePanel { left: 4vw; width: min(270px, 34vw); }
+    #code { font-size: 11.5px; }
+    #merry { right: 4vw; font-size: clamp(34px, 4.6vw, 46px); }
+    #photoControls { right: 4vw; top: max(88px, calc(env(safe-area-inset-top) + 78px)); }
+    #themeDots { gap: 13px; padding: 6px 3px; }
+    .theme-dot { position: relative; width: 16px; height: 16px; }
+    .theme-dot::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; }
+    #addPhoto { padding: 9px 16px 9px 14px; font-size: 12.5px; }
+    #clearPhotos { padding: 9px 8px; font-size: 11.5px; }
+    #gestureDot { right: 4vw; top: max(138px, calc(env(safe-area-inset-top) + 128px)); }
+    #gLabel { font-size: 11.5px; }
+    #giftWrap { scale: 1.28; }
+    #letter { width: min(560px, 90vw); }
+    #letter .body { font-size: 19px; line-height: 1.66; }
+    #letter .to, #letter .sign { font-size: 21px; }
+    #hint { font-size: 11px; }
+    #photoZoom { width: min(500px, 64vw); top: 43%; }
+    .env-scene { width: min(340px, 46vw); }
+    .env-to { font-size: 29px; }
+  }
+  /* short landscape screens (phones sideways, small tablets): keep the
+     letter and enlarged photo inside the reduced height */
+  @media (orientation: landscape) and (max-height: 600px) {
+    #letter { bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    #letter .body { font-size: 13.5px; line-height: 1.45; }
+    #letter .to, #letter .sign { font-size: 14px; }
+    #photoZoom { width: min(340px, 44vw); top: 46%; }
+    #photoZoom img { max-height: 72dvh; }
+  }
+</style>
+</head>
+<body class="cover-on">
+<div id="stage">
+  <canvas id="scene"></canvas>
+
+  <div id="codePanel" aria-hidden="true">
+    <div class="fname">noel.js</div>
+    <div id="code"><div class="nums" id="codeNums"></div><pre class="src" id="codeSrc"></pre></div>
+  </div>
+
+  <div id="merry">Merry Christmas</div>
+
+  <div id="giftWrap" aria-hidden="true">
+    <div id="giftGlow"></div>
+    <div class="gift-shadow"></div>
+    <div class="gift-lid"><span class="bow"><i></i><i></i><b></b></span></div>
+    <div class="gift-box"></div>
+  </div>
+
+  <div id="photoControls">
+    <div id="themeDots" role="group" aria-label="选择圣诞树颜色">
+      <button class="theme-dot active" type="button" data-theme="pink" aria-label="粉白圣诞树" title="粉白"></button>
+      <button class="theme-dot" type="button" data-theme="gold" aria-label="金色圣诞树" title="金色"></button>
+      <button class="theme-dot" type="button" data-theme="blue" aria-label="蓝色圣诞树" title="蓝色"></button>
+    </div>
+    <button id="clearPhotos" type="button" aria-label="清空全部照片">清空</button>
+    <button id="addPhoto" type="button" aria-label="添加照片，可多选；长按可清空全部照片">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ffe3f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6l1.2-2.2h4.6L15.5 6"/></svg><span id="addLabel">添加照片</span>
+    </button>
+  </div>
+  <input id="photoInput" type="file" accept="image/*" multiple aria-hidden="true" tabindex="-1">
+
+  <div id="photoDim"></div>
+  <div id="photoZoom" aria-hidden="true">
+    <img id="zoomImg" alt="放大的照片">
+    <button id="zoomDelete" type="button" aria-label="删除这张照片" title="删除这张照片" disabled>
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </div>
+
+  <div id="letter">
+    <div class="to" data-part="1"><span class="ln">To：亲爱的小张</span></div>
+    <div class="body">
+      <span class="ln" data-part="1">圣诞快乐！</span>
+      <span class="ln" data-part="1">虽然我们认识的时间不算长，</span>
+      <span class="ln" data-part="1">但是和你相处的这些天里我很开心，谢谢你。</span>
+      <span class="ln" data-part="2">但愿这个冬天，爱与好运同在，</span>
+      <span class="ln" data-part="2">在无法预料的未来里，我们平安就好。</span>
+      <span class="ln" data-part="3">祝眉目舒展，岁岁冬安。</span>
+    </div>
+    <div class="sign" data-part="3"><span class="ln">—— 小洋</span></div>
+  </div>
+
+  <div id="gestureDot" aria-hidden="true"><span id="gDot"></span><span id="gLabel"></span></div>
+  <div id="gestureMsg" role="status" aria-live="polite">
+    <div class="why" id="gestureWhy"></div>
+    <div class="touch">也可以触摸玩：双击散成星河 · 拖动转动 · 点按照片放大</div>
+  </div>
+  <button id="gestureBtn" type="button" aria-label="点这里开启手势，需要允许使用摄像头">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V6a1.6 1.6 0 0 1 3.2 0v5m0-6.2a1.6 1.6 0 0 1 3.2 0V11m0-5.4a1.6 1.6 0 0 1 3.2 0V12m0-4.6a1.6 1.6 0 0 1 3.2 0v6.2c0 4.4-2.9 7.4-7.1 7.4-3.4 0-5.2-1.5-7-4.6L4.6 13c-.5-1-.1-2.1.8-2.5.8-.4 1.8 0 2.6 1.2V12.5"/></svg><span id="gestureBtnLabel">点这里开启手势</span>
+  </button>
+  <div id="hint"></div>
+</div>
+
+<div id="cover" role="button" tabindex="-1" aria-label="打开写给亲爱的张同学的信封">
+  <div class="cover-snow far" aria-hidden="true"></div>
+  <div class="cover-snow" aria-hidden="true"></div>
+  <div class="env-scene" aria-hidden="true">
+    <svg class="env-spark s1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.9 7.4 3.6 10.1 12 12-8.4 1.9-11.1 4.6-12 12-.9-7.4-3.6-10.1-12-12C8.4 10.1 11.1 7.4 12 0z"/></svg>
+    <svg class="env-spark s2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.9 7.4 3.6 10.1 12 12-8.4 1.9-11.1 4.6-12 12-.9-7.4-3.6-10.1-12-12C8.4 10.1 11.1 7.4 12 0z"/></svg>
+    <svg class="env-spark s3" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c.9 7.4 3.6 10.1 12 12-8.4 1.9-11.1 4.6-12 12-.9-7.4-3.6-10.1-12-12C8.4 10.1 11.1 7.4 12 0z"/></svg>
+    <div class="envelope">
+      <div class="env-back"></div>
+      <div class="env-letter">
+        <div class="script">Merry Christmas</div>
+        <svg width="26" height="18" viewBox="0 0 52 36"><path d="M24 20C15 12 6 10 1 13c3 6 10 10 19 10l4-3z" fill="#2c5f45"/><path d="M28 20c9-8 18-10 23-7-3 6-10 10-19 10l-4-3z" fill="#1e4633"/><circle cx="23" cy="24" r="4.4" fill="#a52a3c"/><circle cx="30" cy="26" r="3.8" fill="#8e1f2f"/><circle cx="26.5" cy="19.5" r="3.4" fill="#b23a48"/></svg>
+      </div>
+      <div class="env-fold left"></div>
+      <div class="env-fold right"></div>
+      <div class="env-fold bottom"></div>
+      <div class="env-seams"></div>
+      <div class="env-flap"></div>
+      <div class="env-frame"></div>
+      <div class="env-stamp"><div class="in">
+        <svg width="15" height="17" viewBox="0 0 24 28" fill="#f0d48a"><path d="M12 0l4.6 6.4H14l5.2 6.8h-3.4L21 20H3l5.2-6.8H4.8L10 6.4H7.4L12 0z"/><rect x="10.8" y="20.6" width="2.4" height="4.6"/></svg>
+        <span>25 DEC</span>
+      </div></div>
+      <svg class="env-holly" viewBox="0 0 72 54"><path d="M34 30C22 16 10 10 2 13c2 10 12 18 26 20l6-3z" fill="#2c5f45"/><path d="M38 30c12-14 24-20 32-17-2 10-12 18-26 20l-6-3z" fill="#1e4633"/><path d="M36 32c-3-13 0-24 6-30 5 7 5 18 0 30h-6z" fill="#35704f"/><circle cx="31" cy="37" r="6" fill="#a52a3c"/><circle cx="41" cy="40" r="5.2" fill="#8e1f2f"/><circle cx="36" cy="31" r="4.6" fill="#b23a48"/><circle cx="29" cy="35" r="1.7" fill="#e8a7ae"/><circle cx="39.5" cy="38.2" r="1.4" fill="#e8a7ae"/></svg>
+      <svg class="env-holly small" viewBox="0 0 72 54"><path d="M34 30C22 16 10 10 2 13c2 10 12 18 26 20l6-3z" fill="#2c5f45"/><path d="M38 30c12-14 24-20 32-17-2 10-12 18-26 20l-6-3z" fill="#1e4633"/><circle cx="31" cy="37" r="6" fill="#a52a3c"/><circle cx="41" cy="40" r="5.2" fill="#8e1f2f"/><circle cx="36" cy="31" r="4.6" fill="#b23a48"/></svg>
+      <div class="env-seal">
+        <svg width="17" height="20" viewBox="0 0 24 28" fill="#f0d48a"><path d="M12 0l4.6 6.4H14l5.2 6.8h-3.4L21 20H3l5.2-6.8H4.8L10 6.4H7.4L12 0z"/><rect x="10.8" y="20.6" width="2.4" height="4.6"/></svg>
+      </div>
+      <div class="env-to">To：亲爱的张同学</div>
+    </div>
+  </div>
+  <div class="cover-hint">轻触打开</div>
+</div>
+
+<div id="passGate" role="dialog" aria-modal="true" aria-label="请输入密码">
+  <div class="cover-snow far" aria-hidden="true"></div>
+  <div class="cover-snow" aria-hidden="true"></div>
+  <div class="gate-card">
+    <div class="gate-seal" aria-hidden="true">
+      <svg width="20" height="24" viewBox="0 0 24 28" fill="#f0d48a"><path d="M12 0l4.6 6.4H14l5.2 6.8h-3.4L21 20H3l5.2-6.8H4.8L10 6.4H7.4L12 0z"/><rect x="10.8" y="20.6" width="2.4" height="4.6"/></svg>
+    </div>
+    <div class="gate-script" aria-hidden="true">Merry Christmas</div>
+    <div class="gate-title">请输入密码</div>
+    <div class="gate-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="gate-hint" id="gateHint" role="status"></div>
+    <div class="gate-pad" role="group" aria-label="数字键盘">
+      <button class="gate-key" type="button" data-k="1" aria-label="1">1</button>
+      <button class="gate-key" type="button" data-k="2" aria-label="2">2</button>
+      <button class="gate-key" type="button" data-k="3" aria-label="3">3</button>
+      <button class="gate-key" type="button" data-k="4" aria-label="4">4</button>
+      <button class="gate-key" type="button" data-k="5" aria-label="5">5</button>
+      <button class="gate-key" type="button" data-k="6" aria-label="6">6</button>
+      <button class="gate-key" type="button" data-k="7" aria-label="7">7</button>
+      <button class="gate-key" type="button" data-k="8" aria-label="8">8</button>
+      <button class="gate-key" type="button" data-k="9" aria-label="9">9</button>
+      <span class="gate-key ghost" aria-hidden="true"></span>
+      <button class="gate-key" type="button" data-k="0" aria-label="0">0</button>
+      <button class="gate-key del" type="button" data-k="del" aria-label="删除一位">&#9003;</button>
+    </div>
+  </div>
+</div>
+
+<video id="camVideo" playsinline muted autoplay aria-hidden="true"></video>
+
+<!-- MediaPipe Hands starts downloading once the envelope opens (see
+     loadHandsLibrary below) so it never blocks the envelope's first paint,
+     and is already here when the viewer taps to enable gestures. -->
+<script>
+(function () {
+  "use strict";
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('scene');
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TAU = Math.PI * 2;
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; } // -1..1
+
+  /* ================================================================
+     Particle geometry, in tree units: base y=0, tip y=1, max radius R.
+     Kinds: 0 canopy/fibre/core dust · 1 spiral ribbon · 2 ground dust
+            3 snow · 4 heart · 5 sparkle · 6 light trail · 7 head glow
+            8 soft elliptical glow
+     ================================================================ */
+  var R = 0.365;
+  /* Particle budget by device class, judged by the SHORT side so a phone
+     held sideways is still a phone: phones keep the approved density,
+     tablets (big canvas, touch GPU) get a lighter cloud, desktops the
+     fullest. Weak CPUs / little memory trim further, and the adaptive
+     loop below still steps down if frames run long. */
+  var coarsePointer = !!(window.matchMedia &&
+    window.matchMedia('(pointer: coarse)').matches);
+  var shortSide0 = Math.min(window.innerWidth, window.innerHeight);
+  var quality = shortSide0 < 600 ? 0.62 : coarsePointer ? 0.78 : 0.92;
+  if ((navigator.hardwareConcurrency || 4) <= 4) quality *= 0.82;
+  if (navigator.deviceMemory && navigator.deviceMemory <= 2) quality *= 0.85;
+  if (reduced) quality *= 0.8;
+  /* A tablet at DPR 2 shades four times the pixels of DPR 1 for a glow
+     that gains almost nothing from it; 1.6 stays crisp and much cooler. */
+  var baseDprCap = shortSide0 >= 600 ? 1.6 : 2;
+  var pts = [];
+  function scatterPos() {
+    /* expanded state: a full-screen pink-white star river. Stored as
+       normalised screen coords (gx, gy in -1..1, gz depth); the shader
+       stretches them to the actual viewport, so phone portrait, tablet
+       portrait/landscape all fill edge to edge. A share concentrates
+       toward the centre so the middle glows a little brighter. */
+    var u = Math.random(), gx, gy;
+    if (u < 0.5) { gx = gauss() * 0.74; gy = gauss() * 0.64; }
+    else if (u < 0.85) { gx = rand(-1, 1); gy = gauss() * 0.78; }
+    else { gx = rand(-1.05, 1.05); gy = rand(-1, 1); }
+    return [gx, gy, rand(-1, 1)];
+  }
+  function add(x, y, z, kind, seed, size, alpha, col) {
+    var s = scatterPos();
+    pts.push([x, y, z, s[0], s[1], s[2], kind, seed, size, alpha, col[0], col[1], col[2]]);
+  }
+  var WHITE = [1, 0.97, 1], PALE = [1, 0.80, 0.92], PINK = [0.97, 0.55, 0.78],
+      DEEP = [1, 0.44, 0.73], BLUSH = [1, 0.88, 0.96];
+  function canopyColor(level) {
+    var b = Math.random() + level * 0.22; // whiter toward the tip
+    return b > 0.78 ? WHITE : b > 0.42 ? PALE : PINK;
+  }
+
+  /* --- layered canopy: 9 tiers with lobed, drooping skirts --- */
+  var TIERS = 9;
+  for (var tier = 0; tier < TIERS; tier++) {
+    var baseY = tier * 0.097, tierR = R * (1 - tier / 9.7), tierH = 0.205 - tier * 0.0085;
+    var count = Math.round(10800 * quality * (1 - tier / 13));
+    for (var i = 0; i < count; i++) {
+      var a = Math.random() * TAU;
+      var radial = Math.pow(Math.random(), 0.46);
+      var lobes = 1 + 0.038 * Math.sin(a * 11 + tier * 1.7) + 0.02 * Math.sin(a * 23 + tier);
+      var r = tierR * radial * lobes;
+      var y = baseY + tierH * Math.pow(1 - radial, 0.85) + gauss() * 0.009;
+      y -= Math.pow(radial, 6) * 0.014 * (0.5 + 0.5 * Math.sin(a * 11 + tier));
+      add(Math.cos(a) * r, y, Math.sin(a) * r, 0, Math.random(),
+          1.9 + Math.pow(Math.random(), 4) * 4.8, 0.34 + Math.random() * 0.58,
+          canopyColor(baseY));
+    }
+    /* branch fibres: short curved filaments so needles have direction */
+    var fibres = Math.round(300 * quality);
+    for (var f = 0; f < fibres; f++) {
+      var fa = Math.random() * TAU;
+      var fr0 = tierR * (0.22 + 0.68 * Math.pow(Math.random(), 0.6));
+      var reach = rand(0.02, 0.062) * (0.45 + tierR / (R * 1.6));
+      var fy0 = baseY + tierH * Math.pow(1 - fr0 / tierR, 0.85) + gauss() * 0.008;
+      var fall = rand(0.02, 0.055), spin = rand(-0.07, 0.07), power = rand(0.85, 1.7);
+      for (var j = 0; j < 14; j++) {
+        var u = j / 13, fr = fr0 + u * reach, fth = fa + Math.sin(u * Math.PI) * spin;
+        add(Math.cos(fth) * fr, fy0 - u * fall + Math.sin(u * Math.PI) * 0.005,
+            Math.sin(fth) * fr, 0, Math.random(),
+            1.4 + Math.random() * 1.2, power * (0.62 - 0.38 * u) * 0.8, BLUSH);
+      }
+    }
+    /* a few large soft bokeh orbs per tier */
+    for (var bIdx = 0; bIdx < Math.round(26 * quality); bIdx++) {
+      var ba = Math.random() * TAU, br = tierR * Math.pow(Math.random(), 0.5);
+      add(Math.cos(ba) * br, baseY + tierH * Math.pow(1 - br / tierR, 0.85),
+          Math.sin(ba) * br, 0, Math.random(), rand(6, 12), rand(0.07, 0.15), WHITE);
+    }
+  }
+  /* --- inner core dust for volume --- */
+  var coreCount = Math.round(23000 * quality);
+  for (var ci = 0; ci < coreCount; ci++) {
+    var ct = 1 - Math.pow(Math.random(), 0.55), ca = Math.random() * TAU;
+    var cr = R * 0.96 * (1 - ct) * Math.pow(Math.random(), 0.36);
+    add(Math.cos(ca) * cr, ct * 0.97, Math.sin(ca) * cr, 0, Math.random(),
+        2.3 + Math.random() * 2.2, 0.23, [0.92, 0.66, 0.81]);
+  }
+  /* --- feathery spiral ribbon: five hair-thin strands + soft feather halo --- */
+  var ribbonCount = Math.round(64000 * quality);
+  var STRAND_OFF = [-0.017, -0.0085, 0, 0.0085, 0.017];
+  for (var ri = 0; ri < ribbonCount; ri++) {
+    var rt = Math.random();
+    var ra = -rt * TAU * 5.6 + 0.85;
+    var baseR = R * 1.03 * Math.pow(1 - rt, 0.92) + 0.006;
+    var baseYr = 0.018 + rt * 0.935;
+    var layer = Math.random(), rr, ry, rSize, rAlpha, rCol;
+    if (layer < 0.52) {
+      /* one of five parallel filaments, each a hairline of bright dust */
+      var strand = STRAND_OFF[(Math.random() * 5) | 0];
+      var strandW = 1 - Math.abs(strand) / 0.017 * 0.45;   // centre strand brightest
+      rr = baseR + gauss() * 0.0045;
+      ry = baseYr + strand + gauss() * 0.0038;
+      rSize = 1.8 + Math.pow(Math.random(), 3) * 2.7;
+      rAlpha = (0.88 + Math.random() * 0.78) * strandW;
+      rCol = Math.random() > 0.22 ? WHITE : BLUSH;
+    } else if (layer < 0.86) {
+      /* inner feather: fine dust hugging the strands */
+      rr = baseR + gauss() * 0.013;
+      ry = baseYr + gauss() * 0.011;
+      rSize = 2.3 + Math.pow(Math.random(), 3) * 3.3;
+      rAlpha = 0.38 + Math.random() * 0.52;
+      rCol = Math.random() > 0.32 ? BLUSH : PALE;
+    } else {
+      /* outer wisps: sparse, large, barely-there pink mist */
+      rr = baseR + gauss() * 0.03;
+      ry = baseYr + gauss() * 0.026;
+      rSize = 3.4 + Math.random() * 3.6;
+      rAlpha = 0.12 + Math.random() * 0.2;
+      rCol = Math.random() > 0.45 ? PALE : DEEP;
+    }
+    add(Math.cos(ra) * rr, ry, Math.sin(ra) * rr, 1, rt, rSize, rAlpha, rCol);
+  }
+  /* --- sparkles on the canopy surface --- */
+  var sparkCount = Math.round(650 * quality);
+  for (var si = 0; si < sparkCount; si++) {
+    var st = Math.pow(Math.random(), 0.8), sa = Math.random() * TAU;
+    var sr = R * (1 - st) * rand(0.75, 1.02);
+    add(Math.cos(sa) * sr, st * 0.96, Math.sin(sa) * sr, 5, Math.random(),
+        rand(5, 10), rand(0.5, 0.95), WHITE);
+  }
+  /* --- ground dust with faint concentric rings --- */
+  var groundCount = Math.round(21000 * quality);
+  for (var gi = 0; gi < groundCount; gi++) {
+    var ga = Math.random() * TAU, gr = Math.pow(Math.random(), 0.62) * 0.92;
+    var ring = 0.28 + 0.72 * Math.pow(0.5 + 0.5 * Math.cos(gr * 30 + ga * 2), 5);
+    add(Math.cos(ga) * gr, 0, Math.sin(ga) * gr, 2, Math.random(),
+        1.3 + Math.pow(Math.random(), 4) * 3.8, ring * rand(0.17, 0.52), [0.9, 0.52, 0.7]);
+  }
+  /* --- snow with depth: many fine, a few large and faint --- */
+  var snowCount = Math.round(2600 * quality);
+  for (var ni = 0; ni < snowCount; ni++) {
+    var big = Math.random() < 0.06;
+    add(rand(-0.95, 0.95), Math.random() * 1.45, Math.random(), 3, Math.random(),
+        big ? rand(6, 9) : 1.5 + Math.pow(Math.random(), 3) * 3.0,
+        big ? 0.13 : rand(0.42, 0.95), [0.96, 0.92, 0.96]);
+  }
+  /* --- heart at the tip, made of light points --- */
+  var heartCount = Math.round(5200 * quality);
+  for (var hi = 0; hi < heartCount; hi++) {
+    var ht = Math.random() * TAU;
+    var inside = Math.random() > 0.15 ? 0.18 + 0.82 * Math.sqrt(Math.random()) : 1;
+    var hx = 16 * Math.pow(Math.sin(ht), 3) * 0.00395 * inside;
+    var hy = (13 * Math.cos(ht) - 5 * Math.cos(2 * ht) - 2 * Math.cos(3 * ht) - Math.cos(4 * ht)) * 0.00395 * inside;
+    add(hx, 1.082 + hy, gauss() * 0.004, 4, Math.random(),
+        2.2 + Math.random() * 2.6, 0.42 + Math.random() * 0.5,
+        Math.random() > 0.72 ? BLUSH : [1, 0.56, 0.78]);
+  }
+  /* --- intro light trail: corkscrew from gift to tip --- */
+  var trailCount = Math.round(5200 * quality);
+  for (var li = 0; li < trailCount; li++) {
+    var prog = li / trailCount;
+    var dust = li > trailCount * 0.42;
+    var birth = 1.72 + (dust ? Math.random() : prog) * 1.85;
+    var bp = clamp((birth - 1.72) / 1.85, 0, 1);
+    var la = bp * TAU * 3.15, lr = R * (1 - bp) * 0.96 + 0.018;
+    add(Math.cos(la) * lr + (dust ? gauss() * 0.02 : 0),
+        bp * 0.99 + (dust ? gauss() * 0.022 : 0),
+        Math.sin(la) * lr + (dust ? gauss() * 0.02 : 0),
+        6, birth, dust ? 3.0 : 2.5, dust ? 0.3 : 0.55, [1, 0.68, 0.86]);
+  }
+  /* --- head glow billboards + soft base / halo glows --- */
+  [[190, 0.15, DEEP], [96, 0.42, [1, 0.62, 0.84]], [42, 0.9, BLUSH], [17, 1.1, WHITE]]
+    .forEach(function (g) { add(0, 0, 0, 7, Math.random(), g[0], g[1], g[2]); });
+  add(0, 0.0, 0, 8, 0.1, 820, 0.34, [1, 0.52, 0.74]);
+  add(0, 0.0, 0, 8, 0.2, 430, 0.55, [1, 0.84, 0.92]);
+  add(0, -0.07, 0, 8, 0.25, 520, 0.21, [1, 0.66, 0.86]);
+  add(0, 0.46, 0, 8, 0.3, 1000, 0.07, [1, 0.6, 0.82]);
+  add(0, 1.082, 0, 8, 0.4, 220, 0.28, [1, 0.62, 0.84]);
+
+  /* --- theme ornaments: gold star + balls/gifts, blue orbs/star/burst ---
+     kinds 9 gold star · 10 gold ornament · 11 blue orb · 12 blue star/burst
+     (gated by uTheme in the shader, invisible in other themes) */
+  function starPoint(cx, cy, rad) {
+    var k = (Math.random() * 10) | 0, a1 = -Math.PI / 2 + k * Math.PI / 5,
+        a2 = a1 + Math.PI / 5;
+    var r1 = (k % 2 === 0) ? rad : rad * 0.46, r2 = ((k + 1) % 2 === 0) ? rad : rad * 0.46;
+    var u = Math.random(), sc = Math.sqrt(Math.random());
+    return [cx + (Math.cos(a1) * r1 * (1 - u) + Math.cos(a2) * r2 * u) * sc,
+            cy + (Math.sin(a1) * r1 * (1 - u) + Math.sin(a2) * r2 * u) * sc];
+  }
+  function fourPoint(cx, cy, rx, ry) {
+    /* astroid sparkle: concave four-point star, taller than wide */
+    var x, y;
+    do { x = rand(-1, 1); y = rand(-1, 1); }
+    while (Math.pow(Math.abs(x), 0.66) + Math.pow(Math.abs(y), 0.66) > 1);
+    return [cx + x * rx, cy + y * ry];
+  }
+  var goldStarCount = Math.round(1500 * quality);
+  for (var gs = 0; gs < goldStarCount; gs++) {
+    var gp = fourPoint(0, 1.10, 0.034, 0.058);
+    add(gp[0], gp[1], gauss() * 0.004, 9, Math.random(),
+        2.2 + Math.random() * 2.8, 0.5 + Math.random() * 0.6,
+        Math.random() > 0.4 ? [1, 0.86, 0.42] : [1, 0.97, 0.85]);
+  }
+  /* small gold balls and gift cubes dotted over the cone, kept sparse */
+  for (var oc = 0; oc < 26; oc++) {
+    var oLevel = 0.08 + 0.8 * Math.random(), oAng = Math.random() * TAU;
+    var oR = R * (1 - oLevel) * rand(0.86, 1.0);
+    var ox = Math.cos(oAng) * oR, oz = Math.sin(oAng) * oR, oy = oLevel * 0.96;
+    var isGift = oc % 3 === 0, oSize = rand(0.022, 0.034);
+    var oCol = isGift ? [1, 0.72, 0.3] : (oc % 3 === 1 ? [1, 0.88, 0.5] : [1, 0.97, 0.86]);
+    for (var op = 0; op < Math.round(46 * quality); op++) {
+      var dx, dy, dz;
+      if (isGift) { dx = rand(-1, 1) * oSize; dy = rand(-1, 1) * oSize * 0.8; dz = rand(-1, 1) * oSize; }
+      else {
+        var th = Math.random() * TAU, ph = Math.acos(rand(-1, 1)), rr2 = oSize * Math.cbrt(Math.random());
+        dx = rr2 * Math.sin(ph) * Math.cos(th); dy = rr2 * Math.cos(ph); dz = rr2 * Math.sin(ph) * Math.sin(th);
+      }
+      add(ox + dx, oy + dy, oz + dz, 10, Math.random(),
+          2.0 + Math.random() * 2.2, 0.55 + Math.random() * 0.5, oCol);
+    }
+  }
+  /* three blue light orbs: position computed in shader from seed */
+  var orbCount = Math.round(1200 * quality);
+  for (var ob = 0; ob < orbCount; ob++) {
+    add(gauss() * 0.014, gauss() * 0.014, gauss() * 0.014, 11,
+        (ob % 3) + Math.random() * 0.9, 2.4 + Math.random() * 3.4,
+        0.5 + Math.random() * 0.6, Math.random() > 0.3 ? [1, 1, 1] : [0.88, 0.94, 1]);
+  }
+  /* blue white top star (seed<0.5) + ring burst particles (seed>=0.5) */
+  var blueStarCount = Math.round(1100 * quality);
+  for (var bs = 0; bs < blueStarCount; bs++) {
+    var bp2 = fourPoint(0, 1.095, 0.030, 0.052);
+    add(bp2[0], bp2[1], gauss() * 0.004, 12, Math.random() * 0.49,
+        2.0 + Math.random() * 2.6, 0.5 + Math.random() * 0.6, [0.94, 0.97, 1]);
+  }
+  var burstCount = Math.round(700 * quality);
+  for (var bu = 0; bu < burstCount; bu++) {
+    add(0, 1.09, 0, 12, 0.5 + Math.random() * 0.5,
+        2.0 + Math.random() * 2.6, 0.6 + Math.random() * 0.6,
+        Math.random() > 0.4 ? [0.8, 0.9, 1] : [1, 0.85, 0.55]);
+  }
+
+  /* blue: three thin white spiral bands, phase-offset by 120 degrees */
+  var bandCount = Math.round(27000 * quality);
+  for (var bd = 0; bd < bandCount; bd++) {
+    var bt = Math.random(), bPhase = (bd % 3) * TAU / 3;
+    var ba2 = -bt * TAU * 3 + bPhase + 0.85;
+    var br3 = (R * 1.03 * Math.pow(1 - bt, 0.92) + 0.006) * 0.90 + gauss() * 0.0035;
+    add(Math.cos(ba2) * br3, 0.018 + bt * 0.935 + gauss() * 0.003,
+        Math.sin(ba2) * br3, 13, bt,
+        1.7 + Math.pow(Math.random(), 3) * 2.4, 0.75 + Math.random() * 0.7,
+        [0.94, 0.97, 1]);
+  }
+
+  /* blue ember orb: single warm light that re-climbs the finished tree */
+  var emberCount = Math.round(700 * quality);
+  for (var em = 0; em < emberCount; em++) {
+    add(gauss() * 0.011, gauss() * 0.011, gauss() * 0.011, 14, Math.random(),
+        2.6 + Math.random() * 3.6, 0.55 + Math.random() * 0.6,
+        Math.random() > 0.45 ? [1, 0.66, 0.3] : [1, 0.92, 0.78]);
+  }
+  /* aurora veils behind the blue tree, fading in once the star lights */
+  for (var au = 0; au < 42; au++) {
+    var auX = rand(-0.62, 0.62);
+    add(auX, 0.92 + 0.16 * Math.cos(auX * 2.4) + rand(-0.05, 0.09), -0.25, 15,
+        Math.random(), rand(300, 540), rand(0.10, 0.2),
+        Math.random() > 0.45 ? [0.16, 0.85, 0.62] : [0.2, 0.55, 0.95]);
+  }
+
+  /* Group particles by kind (shuffled within each kind, so an adaptive
+     draw-fraction stays uniform) and remember each kind's range: the
+     render loop then skips whole invisible groups — the 27k blue bands
+     in pink/gold, the heart in gold/blue, the intro trail once spent —
+     instead of vertex-shading and rasterising them at alpha 0. */
+  pts.sort(function (a, b) { return a[6] - b[6]; });
+  var kindRanges = [];
+  for (var gs0 = 0; gs0 < pts.length;) {
+    var gs1 = gs0 + 1;
+    while (gs1 < pts.length && pts[gs1][6] === pts[gs0][6]) gs1++;
+    for (var sh = gs1 - 1; sh > gs0; sh--) {
+      var sj = gs0 + ((Math.random() * (sh - gs0 + 1)) | 0),
+          tmp = pts[sh]; pts[sh] = pts[sj]; pts[sj] = tmp;
+    }
+    kindRanges[pts[gs0][6]] = [gs0, gs1 - gs0];
+    gs0 = gs1;
+  }
+  var TOTAL = pts.length;
+  var data = new Float32Array(TOTAL * 13);
+  for (var pi = 0; pi < TOTAL; pi++) data.set(pts[pi], pi * 13);
+  pts = null;
+
+  /* ================================================================
+     WebGL point-sprite renderer (additive glow)
+     ================================================================ */
+  var gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false }) ||
+           canvas.getContext('experimental-webgl', { alpha: true, depth: false });
+  var VS = [
+    'attribute vec3 aPos; attribute vec3 aScatter; attribute vec4 aInfo; attribute vec3 aColor;',
+    'uniform float uTime, uMorph, uRot, uTreeH, uSizeScale, uView, uTheme, uFormT;',
+    'uniform vec2 uCenter, uRes, uHead;',
+    'varying vec3 vColor; varying float vAlpha; varying float vKind;',
+    'void main(){',
+    '  float kind=aInfo.x, seed=aInfo.y, size=aInfo.z, alpha=aInfo.w, t=uTime;',
+    '  vec3 p=aPos; vec2 px; float depthScale=1.0;',
+    '  float tw=0.72+0.28*sin(t*(1.1+seed*2.7)+seed*641.0);',
+    '  float meRaw=clamp(uMorph*1.28-seed*0.28,0.0,1.0);',
+    '  float me=meRaw*meRaw*(3.0-2.0*meRaw);',
+    '  float meAll=uMorph*uMorph*(3.0-2.0*uMorph);',
+    '  vec2 galPx=uRes*vec2(0.5,0.44)+vec2(aScatter.x*uRes.x*0.54+sin(uRot*0.6+aScatter.z*1.7)*uTreeH*0.035*(0.4+abs(aScatter.z)), aScatter.y*uRes.y*0.52);',
+    '  float theme=uTheme, formT=uFormT, veil=0.0, curtainMix=0.0;',
+    '  float formDur=theme<0.5?0.0:(theme<1.5?3.6:7.8);',   // pink never "forms": its particles simply gather (morph), as before the three colours
+    '  float forming=formT<formDur?1.0:0.0;',
+    '  float lt=t;',   // intro clock: runs once on first load, never again
+    '  float goldRaw=clamp((formT-0.35)/2.55,0.0,1.0);',
+    '  float goldF=goldRaw*goldRaw*(3.0-2.0*goldRaw);',          // gold head height 0..1
+    '  float orbRaw=clamp((formT-0.15)/2.05,0.0,1.0);',
+    /* blue ascent and curtain descent are one continuous sweep: cosine
+       easing up (0.15-2.2s) and cosine easing down (2.2-5.1s) share the
+       apex at 0.97, where the speed passes through zero for an instant
+       and immediately grows downward again — no plateau at the top, no
+       abrupt linear restart of the front. Before the apex the front is
+       mirrored above the tip (1.94-orbLvl), so it glides down onto the
+       tip exactly as the orbs arrive and nothing is lit early. */
+    '  float blueOrbLvl=mix(0.02,0.97,0.5-0.5*cos(3.1416*orbRaw));',
+    '  float blueDown=clamp((formT-2.2)/2.9,0.0,1.0);',
+    '  float blueFront=formT<2.2?1.94-blueOrbLvl:0.97*(0.5+0.5*cos(3.1416*blueDown));',
+    '  float blueHead=formT<2.2?blueOrbLvl:blueFront;',   // the sweep itself: rises, crests, pours down
+    '  float embRaw=clamp((formT-5.1)/1.6,0.0,1.0);',
+    '  float emberLvl=mix(0.02,0.98,embRaw*embRaw*(3.0-2.0*embRaw));',
+    '  float bandRot=theme>0.5?max(formT-formDur,0.0)*0.12:0.0;', // white band starts turning only once formed
+    '  float hash=fract(seed*7.13+kind*0.37);',
+    '  if(kind<1.5){',                                   // canopy + ribbon
+    '    float level=clamp(p.y,0.0,1.0);',
+    '    vec3 tree=p;',
+    '    if(theme>0.5&&theme<1.5){ tree.xz*=0.94; tree.y*=1.01; }',   // gold: smooth cone
+    '    if(theme>1.5){ tree.xz*=0.90*(1.0+(fract(p.y*30.0)-0.5)*0.09); }', // blue: 30 needle strata
+    '    if(kind>0.5&&theme>0.5){',   // unwind ribbon: gold one ~3.5-turn band, blue three ~3-turn white bands
+    '      float unwind=level*6.2832*(-2.6);',   // 5.6-turn ribbon -> exactly 3 turns (rotation subtracts),
+    '      if(theme>1.5) unwind+=floor((aScatter.z*0.5+0.5)*3.0)*2.0944;',   // split filaments over the 3 blue bands (independent of height, so each band stays continuous)
+    '      float cu=cos(unwind), su=sin(unwind);',
+    '      tree.xz=mat2(cu,-su,su,cu)*tree.xz;',
+    '      tree.xz*=1.10; size*=theme<0.5?1.0:(theme<1.5?1.18:1.35);',   // pink band untouched (guarded out above); gold band fine and delicate, blue as before
+    '    }',
+    '    if(kind<0.5){',
+    '      float e=clamp((lt-2.05-level*1.55-seed*0.55)/1.9,0.0,1.0);',
+    '      e=e*e*(3.0-2.0*e);',
+    '      float ang=(1.0-e)*(6.2832*(1.55+level*1.25)+seed*2.2);',
+    '      float ca=cos(ang), sa=sin(ang);',
+    '      tree.xz=mat2(ca,-sa,sa,ca)*tree.xz*mix(0.04,1.0,pow(e,0.68));',
+    '      tree.y=mix(0.0,p.y,pow(e,1.14))+sin(e*3.1416)*0.05*(1.0-level*0.45);',
+    '      alpha*=smoothstep(0.0,0.22,e);',
+    '    } else {',
+    '      alpha*=clamp((lt-5.0-seed*1.75)/0.65,0.0,1.0);',   // ribbon traces upward
+    '    }',
+    '    float rot=uRot+(kind>0.5?bandRot:0.0), cr=cos(rot), sr=sin(rot);',   // formed gold/blue white band keeps turning
+    '    vec3 pos=tree; pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
+    '    if(kind>0.5) alpha*=mix(0.2,1.9,smoothstep(-0.22,0.24,pos.z))*(1.0-me*0.55);',
+    '    if(kind>0.5&&theme>0.5&&theme<1.5) alpha*=1.22+0.3*pow(0.5+0.5*sin(seed*44.0-t*2.6),2.0);',   // gold band: soft wave over a fine, dimmer white core
+    '    if(kind>0.5&&theme>1.5) alpha*=1.5;',   // blue: white filaments stay, split over the triple bands
+    '    if(kind<0.5) alpha*=mix(0.6,1.3,smoothstep(-0.3,0.3,pos.z))*(theme<0.5?1.0:(theme<1.5?0.95:1.65));',
+    '    if(kind<0.5&&theme>1.5) alpha*=0.70+0.52*fract(p.y*30.0);',   // blue strata shading
+    '    alpha*=1.0-uView*0.38; size*=1.0+uView*0.85;',
+    '    pos.y+=sin(t*0.9+seed*40.0)*0.0016;',
+    '    vec2 treePx=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
+    '    vec2 drift=vec2(sin(t*0.32+seed*83.0),cos(t*0.27+seed*61.0))*uTreeH*0.008;',
+    '    float galDepth=0.72+0.5*(aScatter.z*0.5+0.5);',
+    '    depthScale=mix(1.0+pos.z*0.38,galDepth,me);',
+    '    px=mix(treePx,galPx+drift,me);',
+    '    if(forming>0.5){',   // gold / blue only: pink gathers by morph, untouched
+    '      vec2 formPx=treePx;',
+    '      if(theme<1.5){',   // gold: from nothing — one light spirals up, dust is born only where it has passed
+    '        if(kind<0.5){',
+    '          float born=smoothstep(0.0,0.07,goldF-level);',   // nothing exists at or above the light
+    '          float conv=smoothstep(0.0,0.17,goldF-level);',          // newborn dust settles into place behind it
+    '          float side=treePx.x>=uCenter.x?1.0:-1.0;',
+    '          formPx=treePx+vec2(side*(hash*1.1-0.3)*(1.0-conv)*0.075*uTreeH,',
+    '                             (fract(hash*7.31)-0.5)*(1.0-conv)*0.06*uTreeH);',
+    '          veil=exp(-pow((level-goldF)*13.0,2.0))*step(0.02,goldF)*step(goldF,0.99);',
+    '          alpha*=born*(0.6+0.8*conv+veil*0.9); size*=0.82+0.18*conv;',
+    '        } else {',   // spiral band is the light\'s trail: only where it has already passed
+    '          alpha*=smoothstep(0.0,0.04,goldF-level);',
+    '          veil=exp(-pow((level-goldF)*16.0,2.0))*0.55*smoothstep(0.0,0.04,goldF-level);',
+    '        }',
+    '      } else {',                // blue: ghost cone grows under the orbs, curtain lights it top-down
+    '        float stratum=floor(level*30.0)/30.0;',
+    '        float lit=smoothstep(blueFront,blueFront+0.035,stratum+0.001);',
+    '        float curtainOn=smoothstep(1.95,2.4,formT)*(1.0-smoothstep(5.02,5.28,formT));',   // veil glow builds as the orbs crest, not after they vanish
+    '        veil=exp(-pow((level-blueFront)*15.0,2.0))*curtainOn;',
+    '        if(kind<0.5){',
+    /* the ghost cone under the orbs never blinks out: it only settles
+       dimmer, slowly, while the front converts it to lit tree level by
+       level (max(ghost, lit) below), so no part of the tree disappears
+       and reappears */
+    '          float ghost=(level<blueOrbLvl?0.78:0.0)*(1.0-0.52*smoothstep(2.15,3.6,formT));',
+    '          float emberGlow=exp(-pow((level-emberLvl)*9.0,2.0))*smoothstep(5.1,5.35,formT)*(1.0-smoothstep(6.55,6.85,formT));',
+    '          veil+=emberGlow*0.32;',
+    '          alpha*=max(ghost,lit)+veil*1.35;',
+    '        } else {',   // white filaments light stratum by stratum with the tree
+    '          alpha*=lit+veil*0.9;',   // lit follows the front from the apex on; no time gate to pop against
+    '        }',
+    '      }',
+    '      px=formPx;',
+    '    }',
+    '    alpha*=tw*mix(1.0,0.55+0.65*(aScatter.z*0.5+0.5),me);',
+    '    alpha*=1.0+sin(me*3.1416)*0.55;',
+    '    size=mix(size,min(size*1.55,6.5),me); alpha*=mix(1.0,1.55,me);',
+    '  } else if(kind<2.5){',                            // ground dust
+    '    float rot=uRot*0.32, cr=cos(rot), sr=sin(rot);',
+    '    vec3 pos=p; pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
+    '    alpha*=smoothstep(4.1,6.3,lt)*(1.0-meAll*0.78)*(0.72+0.28*sin(t*1.4+seed*311.0));',
+    '    if(forming>0.5&&theme>0.5&&theme<1.5) alpha*=smoothstep(0.3,1.0,goldF);',   // ground dust only once the tree is mostly born,
+    '    if(forming>0.5&&theme>1.5) alpha*=smoothstep(2.2,5.1,formT);',   // ground dust fades in over the whole descent
+    '    depthScale=1.0+pos.z*0.22;',
+    '    px=uCenter+vec2(pos.x,pos.z*0.17)*uTreeH;',
+    '  } else if(kind<3.5){',                            // snow
+    '    float y=mod(p.y-t*(0.013+seed*0.03),1.45);',
+    '    float x=mod(p.x+sin(t*(0.35+seed*0.7)+seed*97.0)*0.022+t*0.0035+0.95,1.9)-0.95;',
+    '    alpha*=0.32+0.68*smoothstep(0.8,6.0,lt);',
+    '    depthScale=0.75+seed*0.55;',
+    '    px=uCenter+vec2(x,-y)*uTreeH;',
+    '  } else if(kind<4.5){',                            // heart
+    '    float e=clamp((lt-6.5-seed*0.4)/0.95,0.0,1.0); e=e*e*(3.0-2.0*e);',
+    '    vec2 cen=vec2(0.0,1.082);',
+    '    float ang=(1.0-e)*(seed*6.2832);',
+    '    float sc=mix(0.3,1.0,e)*(1.0+0.022*sin(t*2.1));',
+    '    vec2 hp=cen+mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*(p.xy-cen)*sc;',
+    '    hp+=vec2(aScatter.x*0.5,aScatter.y*0.4)*meAll;',
+    '    alpha*=e*(1.0-meAll)*(0.8+0.2*sin(t*2.6+seed*211.0))*(theme<0.5?1.0:0.0);',
+    '    px=uCenter+vec2(hp.x,-hp.y)*uTreeH;',
+    '  } else if(kind<5.5){',                            // sparkle
+    '    float level=clamp(p.y,0.0,1.0);',
+    '    float e=clamp((lt-3.2-level*1.4-seed*0.6)/1.4,0.0,1.0);',
+    '    float rot=uRot, cr=cos(rot), sr=sin(rot);',
+    '    vec3 pos=p; pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
+    '    float flash=pow(0.5+0.5*sin(t*(1.3+seed*1.6)+seed*227.0),5.0);',
+    '    alpha*=e*flash*mix(0.35,1.0,smoothstep(-0.25,0.25,pos.z))*(1.0-uView*0.3);',
+    '    if(forming>0.5&&theme>0.5&&theme<1.5) alpha*=smoothstep(0.0,0.08,goldF-level);',
+    '    if(forming>0.5&&theme>1.5) alpha*=smoothstep(blueFront,blueFront+0.04,floor(level*30.0)/30.0+0.001);',
+    '    alpha*=1.0+me*1.1; size=mix(size,min(size*1.4,11.0),me);',
+    '    depthScale=mix(1.0+pos.z*0.38,0.85+0.45*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH,galPx,me);',
+    '  } else if(kind<6.5){',                            // light trail
+    '    float age=lt-seed;',
+    '    vec3 pos=p;',
+    '    pos.y+=max(age,0.0)*0.055; pos.xz*=1.0+max(age,0.0)*0.12;',
+    '    float cr=cos(uRot), sr=sin(uRot);',
+    '    pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
+    '    alpha*=step(0.0,age)*exp(-max(age,0.0)*0.8)*(1.0-smoothstep(4.5,5.4,lt));',
+    '    depthScale=1.0+pos.z*0.38;',
+    '    px=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
+    '  } else if(kind<7.5){',                            // head glow
+    '    px=uHead;',
+    '    if(theme<0.5) alpha*=smoothstep(1.55,1.9,lt)*(1.0-smoothstep(3.5,4.15,lt));',
+    '    else if(theme<1.5){ alpha*=smoothstep(0.18,0.45,formT)*(1.0-smoothstep(2.88,3.3,formT))*1.5; size*=0.62; }',   // the one gold light, first thing in an empty frame,
+    '    else alpha*=0.0;',
+    '  } else if(kind<9.5){',                            // gold five-point star
+    '    float appear=theme>0.5&&theme<1.5?(forming>0.5?smoothstep(2.84,3.18,formT):1.0):0.0;',
+    '    float pulse=1.0+0.03*sin(t*2.2);',
+    '    vec2 sp=vec2(0.0,1.095)+(p.xy-vec2(0.0,1.095))*pulse;',
+    '    alpha*=appear*(1.0-meAll)*1.25*(0.85+0.25*sin(t*3.0+seed*211.0)); size*=1.3;',
+    '    px=uCenter+vec2(sp.x,-sp.y)*uTreeH;',
+    '  } else if(kind<10.5){',                           // gold balls / gift cubes
+    '    float appear=theme>0.5&&theme<1.5?(forming>0.5?smoothstep(0.0,0.08,goldF-clamp(p.y/0.96,0.0,1.0)):1.0):0.0;',
+    '    float cr=cos(uRot), sr=sin(uRot); vec3 pos=p;',
+    '    pos.xz=mat2(cr,-sr,sr,cr)*pos.xz*0.94;',
+    '    alpha*=appear*(1.0-meAll)*mix(0.3,1.5,smoothstep(-0.25,0.25,pos.z));',
+    '    depthScale=1.0+pos.z*0.38;',
+    '    px=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
+    '  } else if(kind<11.5){',                           // three white orbs, then the gold curtain
+    '    float orbIdx=floor(seed);',
+    '    float oa=0.85-blueOrbLvl*14.137+orbIdx*2.094;',   // 2.25 turns, 120 degrees apart
+    '    float orad=0.365*(1.0-blueOrbLvl)*0.90+0.04;',    // radius narrows with the cone
+    '    vec3 orbPos=vec3(cos(oa)*orad,blueOrbLvl,sin(oa)*orad)+p;',
+    '    float trail=max(hash-0.55,0.0);',
+    '    float ta=-trail*0.95, tc=cos(ta), ts=sin(ta);',
+    '    orbPos.xz=mat2(tc,-ts,ts,tc)*orbPos.xz; orbPos.y-=trail*0.055;',
+    '    float cLvl=fract(sin(seed*127.1)*43758.5453);',
+    '    float cAng=fract(sin(seed*311.7)*12543.123)*6.2832;',
+    /* A curtain spark does not teleport to its final level and wait in
+       the dark for the front: it rides the sweep itself. It crests with
+       the orbs, pours down in a thin band just above the front, and is
+       deposited at its own level exactly as the front passes it, then
+       cools in the tail above. Position and brightness are continuous
+       the whole way — the front is literally made of the orb particles. */
+    '    float rideLvl=max(cLvl,blueHead+hash*0.03);',
+    '    float cRad=(0.365*(1.0-rideLvl)*0.94+0.02)*(0.88+0.24*fract(hash*7.31));',
+    '    vec3 curPos=vec3(cos(cAng)*cRad,rideLvl,sin(cAng)*cRad);',
+    /* dissolving starts just before the apex and finishes just after, so
+       each particle's velocity blends from the rising orb to the falling
+       front with no stop in between (smoothstep slope is zero at both
+       ends of the blend, so neither hand-off kicks) */
+    '    float scatter=smoothstep(1.98,2.52,formT);',
+    '    curtainMix=scatter;',
+    '    vec3 pos=mix(orbPos,curPos,scatter);',
+    '    pos.xz*=1.0+sin(scatter*3.1416)*0.16;',           // burst outward as they scatter
+    '    float cr=cos(uRot), sr=sin(uRot);',
+    '    pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
+    '    float orbA=1.9*(1.0-scatter)*(1.0-trail*1.35);',
+    /* brightness crossfades with the same scatter blend that moves the
+       particles, so orb light becomes curtain light in place; the
+       density factor keeps the still-compact ring at the tip from
+       blowing out, easing to full as the front widens down the cone */
+    '    float above=max(cLvl-blueFront,0.0);',
+    '    float curA=(exp(-pow(above*5.5,2.0))*1.25+exp(-above*3.6)*0.45)',
+    '              *mix(0.42,1.0,clamp((0.97-blueFront)*1.6,0.0,1.0));',
+    '    curA*=scatter*(1.0-smoothstep(5.02,5.35,formT));',
+    '    alpha*=(theme>1.5&&forming>0.5?1.0:0.0)*(1.0-meAll)*(orbA+curA)',
+    '          *mix(0.4,1.3,smoothstep(-0.25,0.25,pos.z));',
+    '    depthScale=1.15+pos.z*0.4; size*=mix(1.7,1.05,scatter);',
+    '    px=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
+    '  } else if(kind<12.5){',                           // blue top star + ring burst
+    '    if(seed<0.5){',
+    '      float appear=theme>1.5?(forming>0.5?smoothstep(6.66,7.02,formT):1.0):0.0;',
+    '      float pulse=1.0+0.035*sin(t*2.4);',
+    '      vec2 sp=vec2(0.0,1.09)+(p.xy-vec2(0.0,1.09))*pulse;',
+    '      alpha*=appear*(1.0-meAll)*1.15*(0.85+0.3*sin(t*3.2+seed*421.0)); size*=1.3;',
+    '      px=uCenter+vec2(sp.x,-sp.y)*uTreeH;',
+    '    } else {',
+    '      float age=formT-6.72;',
+    '      float on=theme>1.5&&forming>0.5&&age>0.0&&age<1.15?1.0:0.0;',
+    '      float ba=hash*6.2832, brad=age*0.30*uTreeH;',
+    '      alpha*=on*(1.0-age/1.15)*0.9;',
+    '      px=uCenter+vec2(cos(ba)*brad,-1.09*uTreeH+sin(ba)*brad*0.72);',
+    '    }',
+    '  } else if(kind<13.5){',                           // blue triple white spirals
+    '    float level=clamp(p.y,0.0,1.0);',
+    '    float brot=uRot+bandRot, cr=cos(brot), sr=sin(brot); vec3 pos=p;',
+    '    pos.xz=mat2(cr,-sr,sr,cr)*pos.xz*1.13; size*=1.3;',
+    '    alpha*=(theme>1.5?1.0:0.0)*mix(0.3,1.7,smoothstep(-0.22,0.24,pos.z));',
+    '    if(forming>0.5){',
+    '      float lit=smoothstep(blueFront,blueFront+0.035,floor(level*30.0)/30.0+0.001);',
+    '      veil=exp(-pow((level-blueFront)*15.0,2.0))*smoothstep(1.95,2.4,formT)*(1.0-smoothstep(5.02,5.28,formT));',
+    '      alpha*=lit+veil*1.2;',
+    '    }',
+    '    alpha*=tw*mix(1.0,0.8,me);',
+    '    depthScale=mix(1.0+pos.z*0.38,0.85+0.45*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH,galPx,me);',
+    '  } else if(kind<14.5){',                           // blue ember orb re-climbs 3 turns
+    '    float ea=0.85-emberLvl*18.85;',
+    '    float erad=(0.365*1.03*pow(1.0-emberLvl,0.92)+0.006)*1.10;',
+    '    vec3 pos=vec3(cos(ea)*erad,0.018+emberLvl*0.935,sin(ea)*erad)+p;',
+    '    float cr=cos(uRot), sr=sin(uRot);',
+    '    pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
+    '    alpha*=(theme>1.5&&forming>0.5?1.0:0.0)*(1.0-meAll)*1.8',
+    '          *smoothstep(5.08,5.32,formT)*(1.0-smoothstep(6.58,6.9,formT))',
+    '          *mix(0.4,1.3,smoothstep(-0.25,0.25,pos.z));',
+    '    depthScale=1.15+pos.z*0.4; size*=1.5;',
+    '    px=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
+    '  } else if(kind<15.5){',                           // aurora veils
+    '    vec2 ap=p.xy+vec2(sin(t*0.3+seed*6.28)*0.035,sin(t*0.22+seed*9.0)*0.012);',
+    '    float aur=theme>1.5?(forming>0.5?smoothstep(6.72,7.8,formT):1.0):0.0;',
+    '    alpha*=aur*(1.0-meAll)*(0.75+0.25*sin(t*0.5+seed*20.0));',
+    '    px=uCenter+vec2(ap.x,-ap.y)*uTreeH;',
+    '  } else {',                                         // soft glows
+    '    px=uCenter+vec2(p.x,-p.y)*uTreeH;',
+    '    alpha*=smoothstep(2.4,5.6,lt)*(1.0-meAll*0.55)*(theme<0.5?1.0:(theme<1.5?0.30:0.42));',   // gold halo kept fainter than blue
+    '    if(forming>0.5&&theme>0.5&&theme<1.5) alpha*=smoothstep(0.2,0.95,goldF);',   // no gold haze before the light creates it
+    '    if(seed>0.35) alpha*=clamp((lt-6.5)/0.9,0.0,1.0)*(1.0-meAll)*(theme<0.5?1.0:0.0);',
+    '  }',
+    '  vec3 col=aColor;',
+    '  float lvl=clamp(aPos.y,0.0,1.0);',
+    '  if(theme>0.5&&theme<1.5&&kind<8.5){',            // saturated champagne gold, kept deep so it never reads pale
+    '    col=mix(vec3(0.82,0.38,0.05),vec3(0.98,0.62,0.16),hash);',
+    '    col=mix(col,vec3(1.0,0.90,0.62),smoothstep(0.94,1.0,hash)*0.65+lvl*0.04);',
+    '    if(kind>0.5&&kind<1.5) col=mix(vec3(1.0,0.70,0.18),vec3(1.0,0.94,0.80),smoothstep(0.66,0.90,aColor.g));',   // warm-white filament core, champagne feather, gold in the outer wisps
+    '    if(kind>1.5&&kind<2.5) col*=0.62;',
+    '    if(kind>2.5&&kind<3.5) col=mix(col,vec3(1.0,0.98,0.92),0.75);',
+    '    if(kind>7.5) col=vec3(1.0,0.68,0.24);',
+    '  } else if(theme>1.5&&kind<8.5){',                 // ice blue #6a99de + warm lights + aurora, kept deep
+    '    col=mix(vec3(0.24,0.44,0.95),vec3(0.55,0.72,1.0),hash);',
+    '    col=mix(col,vec3(0.78,0.89,1.0),smoothstep(0.85,1.0,hash)*0.7+lvl*0.10);',
+    '    if(kind<0.5&&hash>0.945) col=vec3(1.0,0.79,0.54);',          // warm gold lights #ffc98a
+    '    else if(kind<0.5&&hash>0.90) col=vec3(0.18,0.88,0.65);',     // aurora glints
+    '    if(kind>0.5&&kind<1.5) col=mix(vec3(0.82,0.90,1.0),vec3(1.0),smoothstep(0.80,0.97,aColor.g));',   // white bands, icy feather
+    '    if(kind>1.5&&kind<2.5) col*=0.66;',
+    '    if(kind>2.5&&kind<3.5) col=mix(col,vec3(0.95,0.98,1.0),0.8);',
+    '    if(kind>4.5&&kind<5.5&&hash>0.6) col=vec3(1.0,0.82,0.55);',
+    '    if(kind>7.5) col=vec3(0.35,0.58,0.95);',
+    '  }',
+    '  if(kind>10.5&&kind<11.5) col=mix(vec3(1.0,1.0,1.0),vec3(1.0,0.72,0.32),curtainMix);',
+    '  if(kind>6.5&&kind<7.5&&theme>0.5&&theme<1.5) col=vec3(1.0,0.93,0.78);',   // the one white-gold light
+    '  if(kind>4.5&&kind<5.5&&theme>1.5){',            // coloured balls on the blue tree
+    '    col=hash>0.78?vec3(1.0,0.45,0.42):hash>0.56?vec3(1.0,0.79,0.4):hash>0.34?vec3(0.35,0.9,0.7):vec3(0.92,0.96,1.0);',
+    '  }',
+    '  col=mix(col,vec3(1.0,0.79,0.54),clamp(veil,0.0,1.0)*0.85);',  // golden veil front
+    '  vColor=mix(col,vec3(1.0,0.76,0.52),uView*0.42*step(kind,1.5));',
+    '  vAlpha=alpha; vKind=kind;',
+    /* fully transparent points (unborn gold/blue dust, spent trail,
+       other themes' ornaments) are clipped here instead of rasterising
+       a glowing square only to discard every fragment */
+    '  if(alpha<0.0008){ gl_PointSize=0.0; gl_Position=vec4(2.0,2.0,0.0,1.0); return; }',
+    '  gl_PointSize=size*uSizeScale*depthScale;',
+    '  gl_Position=vec4(px.x/uRes.x*2.0-1.0, 1.0-px.y/uRes.y*2.0, 0.0, 1.0);',
+    '}'
+  ].join('\n');
+  var FS = [
+    'precision mediump float;',
+    'varying vec3 vColor; varying float vAlpha; varying float vKind;',
+    'void main(){',
+    '  vec2 uv=gl_PointCoord-0.5;',
+    '  float d=((vKind>7.5&&vKind<8.5)||vKind>14.5)? length(vec2(uv.x,uv.y*3.4))*2.0 : length(uv)*2.0;',
+    '  float fall=pow(clamp(1.0-d,0.0,1.0),1.65);',
+    '  float core=pow(clamp(1.0-d*2.3,0.0,1.0),2.0);',
+    '  float a=vAlpha*(fall*0.85+core*0.8);',
+    '  if((vKind>0.5&&vKind<1.5)||vKind>12.5) a=vAlpha*(pow(clamp(1.0-d,0.0,1.0),2.7)*0.68+core*1.4);',
+    '  if((vKind>4.5&&vKind<5.5)||(vKind>8.5&&vKind<9.5)||vKind>11.5){',
+    '    float cross=pow(clamp(1.0-abs(uv.x)*15.0,0.0,1.0),2.0)',
+    '              +pow(clamp(1.0-abs(uv.y)*15.0,0.0,1.0),2.0);',
+    '    a+=vAlpha*cross*fall*0.85;',
+    '  }',
+    '  if(a<0.0025) discard;',
+    '  gl_FragColor=vec4(vColor*a,a);',
+    '}'
+  ].join('\n');
+
+  var prog = null, uni = {}, drawFraction = 1;
+  function compile(type, src) {
+    var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+  }
+  /* Program + buffer setup as a function so a lost WebGL context
+     (GPU reset, memory pressure while backgrounded on a tablet) can be
+     rebuilt on restore instead of leaving a permanently blank tree.
+     The particle data is kept for that rebuild. */
+  function initGL() {
+    prog = null;
+    if (!gl) return false;
+    var vs = compile(gl.VERTEX_SHADER, VS), fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return false;
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { prog = null; return false; }
+    gl.useProgram(prog);
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    var stride = 13 * 4;
+    [['aPos', 3, 0], ['aScatter', 3, 3], ['aInfo', 4, 6], ['aColor', 3, 10]].forEach(function (at) {
+      var loc = gl.getAttribLocation(prog, at[0]);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, at[1], gl.FLOAT, false, stride, at[2] * 4);
+    });
+    ['uTime', 'uMorph', 'uRot', 'uTreeH', 'uSizeScale', 'uCenter', 'uRes', 'uHead', 'uView', 'uTheme', 'uFormT']
+      .forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.disable(gl.DEPTH_TEST);
+    if (canvas.width && canvas.height) gl.viewport(0, 0, canvas.width, canvas.height);
+    return true;
+  }
+  initGL();
+  canvas.addEventListener('webglcontextlost', function (e) {
+    e.preventDefault();   // allow the context to be restored
+    prog = null;
+  });
+  canvas.addEventListener('webglcontextrestored', function () {
+    if (initGL()) layout();
+  });
+
+  /* ================================================================
+     Layout, state, render loop
+     ================================================================ */
+  var W = 0, H = 0, DPR = 1, dprCap = baseDprCap;
+  var treeH = 400, centerX = 0, baseY = 0;
+  var giftWrap = document.getElementById('giftWrap');
+
+  function layout() {
+    DPR = Math.min(window.devicePixelRatio || 1, dprCap);
+    W = stage.clientWidth; H = stage.clientHeight;
+    /* only reallocating the drawing buffer when its size truly changes:
+       mobile browsers fire resize in bursts (toolbar, rotation), and
+       each canvas.width assignment clears and reallocates the surface */
+    var cw = Math.round(W * DPR), ch = Math.round(H * DPR);
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw; canvas.height = ch;
+      if (gl) gl.viewport(0, 0, cw, ch);
+    }
+    var tablet = Math.min(W, H) >= 600;
+    /* landscape keeps headroom above the heart so it is never clipped */
+    treeH = W > H ? Math.min(H * (tablet ? 0.54 : 0.52), W * 0.44)
+          : Math.min(H * (H < 720 ? 0.465 : tablet ? 0.54 : 0.49),
+                     W * (tablet ? 0.92 : 1.06));
+    centerX = W / 2;
+    baseY = (W > H ? H * 0.10 : H * 0.132) + treeH;
+    if (typeof assignCardPositions === 'function' && typeof photoCards !== 'undefined' && photoCards.length)
+      assignCardPositions();
+    giftWrap.style.bottom = Math.max(120, H - baseY - 4) + 'px';
+  }
+  /* coalesce resize bursts into one layout per frame */
+  var layoutQueued = false;
+  function queueLayout() {
+    if (layoutQueued) return;
+    layoutQueued = true;
+    requestAnimationFrame(function () { layoutQueued = false; layout(); });
+  }
+  window.addEventListener('resize', queueLayout);
+  window.addEventListener('orientationchange', queueLayout);
+  if (window.visualViewport)
+    window.visualViewport.addEventListener('resize', queueLayout);
+
+  var startAt = performance.now(), timeOffset = 0;
+  var formed = false, seqStarted = false;   // intro plays exactly once, ever
+  var morph = 0, morphTarget = 0, viewMix = 0;
+  var rotY = 0, rotVel = 0, dragging = false;
+  var zoom = 1, zoomTarget = 1;
+  var gestureOn = false, gestureStarting = false;
+  var theme = 0;                 // 0 pink-white · 1 gold · 2 blue
+  var formStartAt = -100;        // gold/blue formation clock; far past = idle
+  var pinkGatherTimer = null;    // switch back to pink: scatter, then gather
+  var goldGlowTimer = null;      // gold backdrop glow waits for the tree
+  var pendingPinkFrom = null;    // theme index being scattered before pink gathers
+
+  function nowSec() { return (performance.now() - startAt) / 1000 + timeOffset; }
+
+  var lastFrame = performance.now(), emaDt = 16, adaptStage = 0, adaptAt = 0;
+  function frame() {
+    requestAnimationFrame(frame);
+    var nowMs = performance.now();
+    var dt = clamp((nowMs - lastFrame) / 1000, 0, 0.05);
+    lastFrame = nowMs;
+    var t = nowSec();
+
+    morph += (morphTarget - morph) * (1 - Math.exp(-dt * 2.1));
+    zoom += (zoomTarget - zoom) * (1 - Math.exp(-dt * 3.4));
+    var zoomOpen = photoZoom.classList.contains('open');
+    /* photos fade out faster than the tree gathers, so by the time the
+       tree is back they are fully gone; they fade in as it expands */
+    var visTarget = ((morphTarget === 1 && pendingPinkFrom === null) || zoomOpen) ? 1 : 0;
+    photoVis += (visTarget - photoVis) * (1 - Math.exp(-dt * (visTarget ? 3.0 : 5.2)));
+    if (Math.abs(visTarget - photoVis) < 0.004) photoVis = visTarget;
+    if (!dragging) {
+      rotY += rotVel * dt;
+      rotVel *= Math.exp(-dt * 1.7);              // inertia with a long, soft tail
+      if (formed)
+        rotY += dt * ((theme === 0 ? 0.055 : 0.13) + morph * 0.16);
+    }
+
+    /* adaptive quality: protect frame rate / heat on weaker devices.
+       A sustained ~24ms+ frame (below ~42fps) steps quality down;
+       transient stalls (camera starting, photos decoding) push adaptAt
+       out so they cannot permanently degrade the tree. */
+    emaDt = emaDt * 0.96 + (dt * 1000) * 0.04;
+    if (formed && nowMs > adaptAt && emaDt > 24 && adaptStage < 3) {
+      adaptStage++; adaptAt = nowMs + 4000; emaDt = 16;
+      if (adaptStage === 1) { dprCap = Math.min(dprCap, 1.5); layout(); }
+      else if (adaptStage === 2) drawFraction = 0.72;
+      else { dprCap = 1.2; drawFraction = 0.52; layout(); }
+    }
+
+    updateCards(t, zoomOpen);
+    if (!prog) return;
+    var effH = treeH * zoom;
+    var cx = centerX, cy = baseY + (zoom - 1) * treeH * 0.42;
+    /* the one travelling light: pink gift spiral, or the gold light
+       climbing the cone surface exactly along its future spiral band */
+    var formT = t - formStartAt, headX, headY;
+    if (theme === 1) {
+      var gfRaw = clamp((formT - 0.35) / 2.55, 0, 1);
+      var gf = gfRaw * gfRaw * (3 - 2 * gfRaw);
+      var ga2 = 0.85 - gf * TAU * 3 - rotY;
+      var gr2 = (R * 1.03 * Math.pow(1 - gf, 0.92) + 0.006) * 1.10 * effH;
+      headX = cx + Math.cos(ga2) * gr2;
+      headY = cy - (0.018 + gf * 0.935) * effH + Math.sin(ga2) * gr2 * 0.10;
+    } else {
+      var hp = clamp((t - 1.72) / 1.85, 0, 1);
+      var ha = hp * TAU * 3.15 + rotY, hr = (R * (1 - hp) * 0.96 + 0.018) * effH;
+      headX = cx + Math.cos(ha) * hr;
+      headY = cy - hp * 0.99 * effH + Math.sin(ha) * hr * 0.10;
+    }
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uni.uTime, t);
+    gl.uniform1f(uni.uMorph, morph);
+    viewMix += ((zoomOpen ? 1 : 0) - viewMix) * (1 - Math.exp(-dt * 3.2));
+    gl.uniform1f(uni.uView, viewMix);
+    gl.uniform1f(uni.uTheme, theme);
+    gl.uniform1f(uni.uFormT, formT);
+    gl.uniform1f(uni.uRot, rotY);
+    gl.uniform1f(uni.uTreeH, effH * DPR);
+    gl.uniform1f(uni.uSizeScale, effH / 615 * DPR);
+    gl.uniform2f(uni.uCenter, cx * DPR, cy * DPR);
+    gl.uniform2f(uni.uRes, canvas.width, canvas.height);
+    gl.uniform2f(uni.uHead, headX * DPR, headY * DPR);
+    /* draw only the kinds this theme/moment can show (see kindRanges):
+       canopy, ribbon, ground, snow, sparkles and glows always; heart
+       and intro trail pink-only; gold/blue ornaments with their theme;
+       blue orbs and ember only while the blue tree is forming */
+    for (var kind = 0; kind < kindRanges.length; kind++) {
+      var range = kindRanges[kind];
+      if (!range) continue;
+      var visible =
+        kind <= 3 || kind === 5 || kind === 8 ||
+        (kind === 4 && theme === 0) ||
+        (kind === 6 && theme === 0 && t < 5.6) ||
+        (kind === 7 && ((theme === 0 && t < 4.3) ||
+                        (theme === 1 && formT < 3.5))) ||
+        ((kind === 9 || kind === 10) && theme === 1) ||
+        (kind === 11 && theme === 2 && formT < 7.8) ||
+        ((kind === 12 || kind === 13 || kind === 15) && theme === 2) ||
+        (kind === 14 && theme === 2 && formT < 7.8);
+      if (!visible) continue;
+      /* tiny groups (head glow, aurora) always draw whole */
+      var drawCount = range[1] < 200 ? range[1]
+        : Math.floor(range[1] * drawFraction);
+      if (drawCount > 0) gl.drawArrays(gl.POINTS, range[0], drawCount);
+    }
+  }
+
+  /* ================================================================
+     Code typing, synced to the intro timeline
+     ================================================================ */
+  var LINES = [
+    { text: '// Christmas Eve', start: 0.25 },
+    { text: 'const tree = new Pine();', start: 0.85 },
+    { text: '', start: 1.55 },
+    { text: 'const light = gift.open();', start: 1.7 },
+    { text: 'await light.spiral();', start: 2.45 },
+    { text: 'const dust = light.scatter();', start: 3.15 },
+    { text: 'await dust.gather();', start: 3.85 },
+    { text: '', start: 4.55 },
+    { text: 'tree.formFrom(dust);', start: 4.7 },
+    { text: '', start: 5.4 },
+    { text: 'await dust.trace(ribbon);', start: 5.55 },
+    { text: 'tree.tip = heart(dust);', start: 6.25 },
+    { text: 'write("Merry Christmas");', start: 6.95 }
+  ];
+  var codeSrc = document.getElementById('codeSrc');
+  var codeNums = document.getElementById('codeNums');
+  codeNums.textContent = LINES.map(function (_, i) { return i + 1; }).join('\n');
+
+  function highlight(text) {
+    return text.replace(/(\/\/.*|"(?:[^"]*)"|\b(?:const|await|new)\b|\b(?:Pine|heart|write|formFrom|spiral|scatter|gather|trace|open)\b)/g,
+      function (m) {
+        var cls = m.indexOf('//') === 0 ? 'cm' : m.charAt(0) === '"' ? 'str'
+          : /^(const|await|new)$/.test(m) ? 'kw' : 'fn';
+        return '<span class="' + cls + '">' + m + '</span>';
+      });
+  }
+  var typeTimers = [];
+  function renderCode(uptoLine, chars) {
+    var html = '';
+    for (var i = 0; i < LINES.length; i++) {
+      if (i < uptoLine) html += highlight(LINES[i].text);
+      else if (i === uptoLine) html += highlight(LINES[i].text.slice(0, chars)) + '<span class="caret"></span>';
+      else break;
+      if (i < LINES.length - 1 && i <= uptoLine) html += '\n';
+    }
+    codeSrc.innerHTML = html;
+  }
+  function typeCode() {
+    LINES.forEach(function (line, li) {
+      var len = line.text.length;
+      if (!len) {
+        typeTimers.push(setTimeout(function () { renderCode(li, 0); }, line.start * 1000));
+        return;
+      }
+      var next = li + 1 < LINES.length ? LINES[li + 1].start : line.start + 0.8;
+      var per = clamp((next - line.start - 0.12) / len, 0.014, 0.034);
+      for (var c = 0; c <= len; c++) {
+        (function (cc) {
+          typeTimers.push(setTimeout(function () { renderCode(li, cc); },
+            (line.start + cc * per) * 1000));
+        })(c);
+      }
+    });
+  }
+  function fullCode() { renderCode(LINES.length - 1, LINES[LINES.length - 1].text.length); }
+
+  /* ================================================================
+     Intro sequence
+     ================================================================ */
+  var merry = document.getElementById('merry');
+  var letter = document.getElementById('letter');
+  var hint = document.getElementById('hint');
+  var photoZoom = document.getElementById('photoZoom');
+  var photoDim = document.getElementById('photoDim');
+  var addBtn = document.getElementById('addPhoto');
+  var addLabel = document.getElementById('addLabel');
+  var clearBtn = document.getElementById('clearPhotos');
+  var photoInput = document.getElementById('photoInput');
+  var zoomImg = document.getElementById('zoomImg');
+  var zoomDelete = document.getElementById('zoomDelete');
+  var photoCards = [];        // {el, url, born, tilt, phase, gx, gy, depth, disp*}
+  var dyingCards = [];        // deleted cards fading out; object URL released when gone
+  var zoomIndex = -1;
+  var zoomScale = 1;
+  var clearConfirm = false, clearConfirmTimer = null;
+  var selectedIndex = -1;     // photo the next pinch picks up (cycles in order)
+  var photoVis = 0;           // eased 0..1: photos only show expanded, never on the tree
+  var pinchHolding = false;   // a pinch is holding a photo up; releasing puts it back
+  var pinchReleaseFrames = 0;
+  var seqTimers = [];
+  var HINT_TOUCH = '点这里开启手势 · 拖动转动 · 双击散成星河';
+  var HINT_GESTURE = '张掌散成星河 · 拇指食指捏合拿起（其余手指自然弯曲即可）· 松开放回 · 握拳保持回树';
+  var HINT_NO_CAM = '双击散成星河 · 点按照片放大 · 左右滑切换';
+  var hintDimTimer = null;
+
+  function setHint(text, dimAfter) {
+    hint.textContent = text;
+    hint.classList.add('show'); hint.classList.remove('dim');
+    if (hintDimTimer) clearTimeout(hintDimTimer);
+    if (dimAfter) hintDimTimer = setTimeout(function () { hint.classList.add('dim'); }, dimAfter);
+  }
+  function later(fn, sec) { seqTimers.push(setTimeout(fn, sec * 1000)); }
+
+  function finishSequence() {
+    if (formed) return;
+    formed = true;
+    giftWrap.classList.add('vanish');
+    merry.classList.add('show');
+    letter.classList.add('show');
+    Array.prototype.forEach.call(letter.querySelectorAll('.ln'), function (el, i) {
+      el.style.transitionDelay = (i * 0.16) + 's';
+    });
+    setTimeout(function () { addBtn.classList.add('show'); }, 650);
+    if (photoCards.length) setMorph(1);   // photos added early: show them expanded
+    if (!prog) setHint('这台设备没能开启粒子效果 · 换个浏览器再试试', 0);
+    else setHint(gestureOn ? HINT_GESTURE : HINT_TOUCH, 9000);
+    updateGestureButton();   // explicit 轻触开启手势 pill above the letter
+  }
+
+  function playSequence() {
+    if (seqStarted || formed) return;   // never replay code/gift, whatever calls this
+    seqStarted = true;
+    if (reduced) { skipSequence(); return; }
+    typeCode();
+    later(function () { setHint('轻触跳过', 0); }, 1.3);
+    later(function () { giftWrap.classList.add('open'); }, 1.55);
+    later(function () { giftWrap.classList.add('vanish'); }, 6.72);
+    later(function () { merry.classList.add('show'); }, 6.9);
+    later(finishSequence, 7.35);
+  }
+
+  function skipSequence() {
+    if (formed) return;   // already formed: a stray call must not reset anything
+    seqStarted = true;
+    seqTimers.forEach(clearTimeout); seqTimers = [];
+    typeTimers.forEach(clearTimeout); typeTimers = [];
+    timeOffset = Math.max(timeOffset, 9.6 - (performance.now() - startAt) / 1000);
+    fullCode();
+    giftWrap.classList.add('open');
+    finishSequence();
+  }
+
+  /* Pink is exactly the tree from before the three colours, and it is
+     never re-formed by replaying anything: the intro (code typing, gift
+     opening, light spiralling up) plays once on first load only. After
+     that, pink gathers the way it always did — the scattered star-river
+     particles themselves fly back into the tree (morph 1 -> 0), white
+     light filaments rotating around it, heart fading in, letter/code
+     untouched. A fist does precisely that and nothing else.
+       gold  from nothing: an empty frame, then one glowing particle
+             spirals up and gold dust is born only where it has passed,
+             the tree growing bottom-up, its trail the spiral band,
+             star lighting at the top
+       blue  three white orbs spiral up, scatter into a gold curtain
+             that lights the tree top-down, ember, star, aurora
+     Switching back to pink from a formed gold/blue tree first lets
+     that tree scatter into the star river, then the pink particles
+     gather — the same gather as a fist, no code re-typed, no gift. */
+  function markTheme(name) {
+    document.body.setAttribute('data-theme', name);
+    Array.prototype.forEach.call(document.querySelectorAll('.theme-dot'), function (d) {
+      d.classList.toggle('active', d.getAttribute('data-theme') === name);
+    });
+  }
+  function cancelPendingPink() {
+    if (pinkGatherTimer) { clearTimeout(pinkGatherTimer); pinkGatherTimer = null; }
+    pendingPinkFrom = null;
+  }
+  function isForming() {
+    return theme !== 0 && nowSec() - formStartAt < (theme === 1 ? 3.6 : 7.8);
+  }
+  function startFormation() {          // gold / blue only
+    cancelPendingPink();
+    formStartAt = nowSec();
+    morph = 0; morphTarget = 0;
+    photoVis = 0;
+    if (goldGlowTimer) { clearTimeout(goldGlowTimer); goldGlowTimer = null; }
+    if (theme === 1) {
+      document.body.classList.add('forming-gold');
+      goldGlowTimer = setTimeout(function () {
+        goldGlowTimer = null;
+        document.body.classList.remove('forming-gold');
+      }, 3400);
+    } else document.body.classList.remove('forming-gold');
+  }
+  function setMorph(v) {
+    if (pendingPinkFrom !== null) {
+      /* the scatter half of a switch back to pink is interrupted:
+         gathering (fist / double-tap) completes the pink switch now;
+         scattering again (open palm / photo) abandons it and stays
+         with the colour that was scattering */
+      var from = pendingPinkFrom;
+      cancelPendingPink();
+      if (v === 0) { theme = 0; markTheme('pink'); morphTarget = 0; return; }
+      theme = from; markTheme(from === 1 ? 'gold' : 'blue');
+      morphTarget = 1; return;
+    }
+    /* gathering is the same for all three colours: the scattered
+       particles themselves fly back into the tree (morph 1 -> 0).
+       The gold/blue formation animations play only when switching
+       colour (switchTheme), never on a fist / double-tap gather. */
+    if (v === 1 && isForming()) {
+      formStartAt = -100;         // scatter the tree as it stands, no end-of-formation jump
+      if (goldGlowTimer) { clearTimeout(goldGlowTimer); goldGlowTimer = null; }
+      document.body.classList.remove('forming-gold');
+    }
+    morphTarget = v;             // fist, any colour: particles gather, nothing else
+  }
+  var THEME_HINTS = {
+    pink: '粒子聚成树 · 张掌散成星河 · 握拳保持聚树'
+  };
+  function switchTheme(name) {
+    if (!formed) skipSequence();
+    if (name === 'pink' && pendingPinkFrom !== null) return;   // already on its way
+    pinchHolding = false;
+    closePhoto();
+    rotVel = 0;
+    if (name !== 'pink') {
+      theme = name === 'gold' ? 1 : 2;
+      markTheme(name);
+      startFormation();
+      setHint(gestureOn ? HINT_GESTURE : (gestureFailed ? HINT_NO_CAM : HINT_TOUCH), 5200);
+      buzz();
+      return;
+    }
+    /* back to pink: gather particles, never replay the intro */
+    if (isForming()) {
+      cancelPendingPink();
+      formStartAt = -100;
+      if (goldGlowTimer) { clearTimeout(goldGlowTimer); goldGlowTimer = null; }
+      document.body.classList.remove('forming-gold');
+      theme = 0; markTheme('pink');
+      morph = 1; morphTarget = 0;
+      setHint(THEME_HINTS.pink, 5200);
+      buzz();
+      return;
+    }
+    if (theme === 0) {
+      if (morphTarget === 1) { setMorph(0); setHint(THEME_HINTS.pink, 5200); buzz(); }
+      return;                                   // already the pink tree: no-op
+    }
+    markTheme('pink');
+    buzz();
+    if (morphTarget === 1) {                    // already scattered: pink gathers
+      theme = 0; morphTarget = 0;
+      setHint(THEME_HINTS.pink, 5200);
+      return;
+    }
+    pendingPinkFrom = theme;                    // formed gold/blue tree: scatter first
+    morphTarget = 1;
+    pinkGatherTimer = setTimeout(function () {
+      pinkGatherTimer = null; pendingPinkFrom = null;
+      theme = 0; morphTarget = 0;
+      setHint(THEME_HINTS.pink, 5200);
+    }, 650);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.theme-dot'), function (d) {
+    ['pointerdown', 'pointerup', 'click'].forEach(function (ev) {
+      d.addEventListener(ev, function (e) { e.stopPropagation(); });
+    });
+    d.addEventListener('click', function () { switchTheme(d.getAttribute('data-theme')); });
+  });
+  function openPhoto(index, scale) {
+    if (!photoCards.length) return;
+    setMorph(1);   // a photo is only ever viewed in the expanded state
+    zoomIndex = ((index % photoCards.length) + photoCards.length) % photoCards.length;
+    zoomImg.src = photoCards[zoomIndex].url;
+    /* keep the photo's own aspect ratio: no forced 4/5 crop, and the
+       box is capped by height so a tall photo still fits whole */
+    var asp = photoCards[zoomIndex].aspect || 0.8;
+    photoZoom.style.setProperty('--zoom-aspect', asp);
+    var tabletZoom = Math.min(W, H) >= 600;
+    var capPx = asp > 1.05 ? (tabletZoom ? 640 : 560) : (tabletZoom ? 520 : 430);
+    photoZoom.style.width = 'min(' + capPx + 'px,' +
+      (asp > 1.05 ? 90 : tabletZoom ? 86 : 82) + 'vw,' +
+      (64 * asp).toFixed(1) + 'dvh)';
+    selectedIndex = zoomIndex;
+    zoomScale = scale || 1;
+    photoZoom.style.setProperty('--zoom-scale', zoomScale);
+    photoZoom.classList.add('open'); photoDim.classList.add('open');
+    stage.classList.add('zoom-open');
+    photoZoom.setAttribute('aria-hidden', 'false');
+    zoomDelete.disabled = false;
+  }
+  function closePhoto() {
+    photoZoom.classList.remove('open'); photoDim.classList.remove('open');
+    stage.classList.remove('zoom-open');
+    photoZoom.setAttribute('aria-hidden', 'true');
+    zoomDelete.disabled = true;
+  }
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+
+  /* current photo index: each pinch picks up the next one in turn */
+  function stepSelection(step) {
+    if (!photoCards.length) return;
+    var base = photoZoom.classList.contains('open') ? zoomIndex
+      : selectedIndex >= 0 ? selectedIndex : 0;
+    var next = ((base + step) % photoCards.length + photoCards.length) % photoCards.length;
+    selectedIndex = next;
+    if (photoZoom.classList.contains('open')) {
+      openPhoto(next, zoomScale);
+      if (zoomImg.animate) zoomImg.animate(
+        [{ opacity: 0.25, transform: 'translateX(' + (step > 0 ? 14 : -14) + 'px)' },
+         { opacity: 1, transform: 'translateX(0)' }],
+        { duration: 300, easing: 'ease-out' });
+      setHint('第 ' + (next + 1) + ' / ' + photoCards.length + ' 张 · ' +
+        (gestureOn ? '松开再捏合下一张' : '左右滑切换'), 2600);
+    }
+  }
+
+  /* a deleted card drifts up, shrinks and fades; its object URL is
+     released only once it has fully gone (see updateCards) */
+  function retireCard(card, delay) {
+    card.pressStart = 0;
+    card.el.classList.remove('pressing');
+    card.el.classList.add('dying');
+    card.dyingStart = performance.now() + (delay || 0);
+    dyingCards.push(card);
+  }
+  function deletePhoto(card) {
+    var idx = photoCards.indexOf(card);
+    if (idx < 0) return;
+    photoCards.splice(idx, 1);
+    retireCard(card, 0);
+    if (selectedIndex > idx) selectedIndex--;
+    else if (selectedIndex === idx)
+      selectedIndex = photoCards.length ? Math.min(idx, photoCards.length - 1) : -1;
+    assignCardPositions();
+    buzz();
+    if (photoZoom.classList.contains('open')) {
+      if (!photoCards.length) { zoomIndex = -1; closePhoto(); }
+      else if (idx === zoomIndex) {
+        openPhoto(Math.min(idx, photoCards.length - 1), zoomScale);
+        if (zoomImg.animate) zoomImg.animate(
+          [{ opacity: 0.2 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' });
+      } else if (idx < zoomIndex) zoomIndex--;
+    } else if (zoomIndex > idx) zoomIndex--;
+    setHint(photoCards.length
+      ? '已删除这张 · 还剩 ' + photoCards.length + ' 张'
+      : '照片已删除 · 可重新添加', 5200);
+  }
+  function clearAllPhotos() {
+    if (!photoCards.length) return;
+    closePhoto(); zoomIndex = -1; selectedIndex = -1;
+    var all = photoCards.slice();
+    photoCards = [];
+    all.forEach(function (card, i) { retireCard(card, i * 65); });
+    assignCardPositions();
+    buzz();
+    setHint('已清空全部照片', 5200);
+  }
+  /* two-step clear: first tap (or long-press on 添加照片) arms a faint
+     confirmation, a second tap on 「确认清空」 actually clears */
+  function setClearConfirm(on) {
+    clearConfirm = on;
+    if (clearConfirmTimer) { clearTimeout(clearConfirmTimer); clearConfirmTimer = null; }
+    clearBtn.classList.toggle('confirm', on);
+    clearBtn.textContent = on ? '确认清空？' : '清空';
+    clearBtn.setAttribute('aria-label', on ? '确认清空全部照片' : '清空全部照片');
+    if (on) clearConfirmTimer = setTimeout(function () { setClearConfirm(false); }, 3600);
+  }
+  function armClearConfirm() {
+    if (!photoCards.length) { setHint('还没有添加照片', 4500); return; }
+    setClearConfirm(true);
+    setHint('再点「确认清空」，全部照片都会删除', 3600);
+  }
+  function promptAddPhoto() {
+    addBtn.classList.remove('pulse');
+    void addBtn.offsetWidth;
+    addBtn.classList.add('pulse');
+    setHint('先添加照片，添加后会自动展开选择', 7000);
+  }
+
+  /* Photos float in the star river in three depth layers on a jittered
+     grid, so any count spreads evenly without crowding. Card width
+     shrinks as the count grows and scales with the smaller screen side,
+     keeping them modest on phones and tablets alike. */
+  function assignCardPositions() {
+    var n = photoCards.length;
+    function frac(x) { return x - Math.floor(x); }
+    var aspect = W && H ? W / H : 0.5;
+    var cols = Math.max(1, Math.ceil(Math.sqrt(Math.max(1, n) * aspect * 1.15)));
+    var rows = Math.max(1, Math.ceil(n / cols));
+    photoCards.forEach(function (c, i) {
+      c.el.dataset.index = i;
+      var col = i % cols, row = Math.floor(i / cols);
+      /* centre the short last row */
+      var inRow = Math.min(cols, n - row * cols);
+      c.gx = cols === 1 ? 0.5 : (col + (cols - inRow) / 2) / (cols - 1 || 1);
+      c.gy = rows === 1 ? 0.46 : row / (rows - 1);
+      c.gx = clamp(c.gx + (frac(i * 0.75488) - 0.5) * 0.55 / cols, 0, 1);
+      c.gy = clamp(c.gy + (frac(i * 0.38197 + 0.3) - 0.5) * 0.55 / rows, 0, 1);
+      if (cols <= 2) c.gx = 0.5 + (c.gx - 0.5) * 0.6;
+      if (rows <= 2) c.gy = 0.46 + (c.gy - 0.46) * 0.72;
+      c.depth = [0.18, 0.55, 0.92][i % 3];            // far / mid / near layer
+      c.sizeMul = 0.72 + c.depth * 0.42;              // near larger, far smaller
+      /* depth shading is static: set it once here instead of rewriting
+         the filter string (and repainting the card) every frame */
+      c.el.style.filter = 'brightness(' + (0.68 + 0.4 * c.depth).toFixed(3) +
+        ') saturate(' + (0.9 + 0.14 * c.depth).toFixed(3) + ')';
+      c.level = 0.15 + 0.65 * frac(i * 0.61803 + 0.13);
+      c.angle = i * 2.39996;                          // golden angle, tree side
+      if (c.dispGx === undefined) {
+        c.dispGx = c.gx; c.dispGy = c.gy;
+        c.dispLevel = c.level; c.dispAngle = c.angle;
+      }
+    });
+    var shortSide = Math.min(W || 390, H || 844);
+    var base = clamp(shortSide * 0.115, 32, 72);
+    var w = Math.round(clamp(base * Math.sqrt(5 / Math.max(5, n)), 24, base));
+    stage.style.setProperty('--card-w', w + 'px');
+    addLabel.textContent = n ? '添加照片 · ' + n : '添加照片';
+    clearBtn.classList.toggle('show', n > 0);
+    if (!n && clearConfirm) setClearConfirm(false);
+    if (selectedIndex >= n) selectedIndex = n - 1;
+  }
+
+  /* Downscale big photos before they become cards: a 12MP original
+     decoded at full size for a 60px card (times up to 48) is the
+     easiest way to make a tablet stutter and run out of memory. The
+     1280px copy is still sharp in the enlarged view. Anything the
+     bitmap path cannot handle (animated GIFs, odd formats) falls back
+     to the original file untouched. */
+  function preparePhoto(file) {
+    return new Promise(function (resolve) {
+      var fallback = function () {
+        resolve({ url: URL.createObjectURL(file), aspect: null });
+      };
+      if (!window.createImageBitmap || file.type === 'image/gif' ||
+          file.size < 350000) { fallback(); return; }
+      var bmpPromise;
+      try {
+        bmpPromise = createImageBitmap(file, { imageOrientation: 'from-image' });
+      } catch (e) { fallback(); return; }
+      bmpPromise.then(function (bmp) {
+        var maxDim = 1280;
+        var scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+        if (scale >= 1 && file.size < 1500000) {
+          if (bmp.close) bmp.close();
+          fallback(); return;
+        }
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(bmp.width * scale));
+        cv.height = Math.max(1, Math.round(bmp.height * scale));
+        var cx2 = cv.getContext('2d');
+        if (!cx2) { if (bmp.close) bmp.close(); fallback(); return; }
+        cx2.drawImage(bmp, 0, 0, cv.width, cv.height);
+        var aspect = cv.width / cv.height;
+        if (bmp.close) bmp.close();
+        cv.toBlob(function (blob) {
+          if (!blob) { fallback(); return; }
+          resolve({ url: URL.createObjectURL(blob), aspect: aspect });
+        }, file.type === 'image/png' ? 'image/png' : 'image/jpeg', 0.88);
+      }).catch(fallback);
+    });
+  }
+
+  function addPhotos(files) {
+    var list = Array.prototype.filter.call(files, function (f) {
+      return f.type && f.type.indexOf('image/') === 0;
+    });
+    if (!list.length) return;
+    var room = 48 - photoCards.length;
+    if (room <= 0) { setHint('照片已经加满啦', 6000); return; }
+    var truncated = list.length > room;
+    var chosen = list.slice(0, room);
+    if (chosen.length > 3) setHint('正在整理照片…', 0);
+    /* prepare two at a time: parallel enough to feel instant, bounded
+       enough that decoding never floods memory */
+    var prepared = new Array(chosen.length), nextIdx = 0, doneCount = 0;
+    function finishPreparing() {
+      prepared.forEach(function (prep, idx) {
+        var el = document.createElement('div');
+        el.className = 'photo-card';
+        el.setAttribute('role', 'img');
+        el.setAttribute('aria-label', '添加的照片，轻点放大，长按删除');
+        var img = document.createElement('img');
+        img.alt = '添加的照片';
+        img.decoding = 'async';
+        img.src = prep.url;
+        var hit = document.createElement('span');
+        hit.className = 'hit';
+        el.appendChild(img); el.appendChild(hit);
+        stage.insertBefore(el, photoDim);
+        var card = {
+          el: el, url: prep.url, born: performance.now() + idx * 75,
+          tilt: rand(-4.5, 4.5), phase: rand(0, TAU), pressStart: 0
+        };
+        el._card = card;
+        /* preserve the photo's own proportions (clamped so an extreme
+           panorama or tall screenshot still sits well in the river) */
+        var setAspect = function () {
+          var asp = prep.aspect ||
+            (img.naturalWidth ? img.naturalWidth / img.naturalHeight : 0);
+          if (!asp) return;
+          card.aspect = clamp(asp, 0.6, 1.7);
+          img.style.setProperty('--card-aspect', card.aspect);
+          if (photoZoom.classList.contains('open') &&
+              photoCards[zoomIndex] === card) openPhoto(zoomIndex, zoomScale);
+        };
+        img.onload = setAspect;
+        img.onerror = function () {
+          var at = photoCards.indexOf(card);
+          if (at < 0) return;
+          photoCards.splice(at, 1);
+          if (el.parentNode) el.parentNode.removeChild(el);
+          URL.revokeObjectURL(card.url);
+          assignCardPositions();
+          setHint('有一张照片没能打开，已跳过', 5200);
+        };
+        if (img.complete) setAspect();
+        photoCards.push(card);
+      });
+      assignCardPositions();
+      adaptAt = Math.max(adaptAt, performance.now() + 2500);
+      if (formed) setMorph(1);   // newly added photos appear in the star river
+      setHint((truncated ? '最多放 48 张，已放入前 ' + chosen.length + ' 张 · ' : '') +
+              (gestureOn ? '照片在星河里 · 两指捏合拿起 · 松开放回 · 握拳回树收起'
+                         : '照片在星河里 · 点按放大 · 双击回树收起'), 8000);
+    }
+    function worker() {
+      if (nextIdx >= chosen.length) return;
+      var idx = nextIdx++;
+      preparePhoto(chosen[idx]).then(function (prep) {
+        prepared[idx] = prep;
+        if (++doneCount === chosen.length) finishPreparing();
+        else worker();
+      });
+    }
+    worker(); worker();
+  }
+
+  /* Cards float in the star river: near layer larger and brighter, far
+     layer smaller and dimmer, each with a slight 3D tilt and drift.
+     On the gathered tree they are fully hidden. */
+  function updateCards(t, zoomOpen) {
+    if (!photoCards.length && !dyingCards.length) return;
+    var me = morph * morph * (3 - 2 * morph);
+    var effH = treeH * zoom;
+    var cy = baseY + (zoom - 1) * treeH * 0.42;
+    var nowMs = performance.now();
+    var landscape = W > H;
+    function render(c, fade, lift, shrink, extraRot) {
+      var enter = clamp((nowMs - c.born) / 780, 0, 1);
+      enter = enter * enter * (3 - 2 * enter);
+      var ang = c.dispAngle + rotY;
+      var rTree = (R * (1 - c.dispLevel * 0.92) * 0.98 + 0.012) * effH;
+      var xTree = centerX + Math.cos(ang) * rTree;
+      var yTree = cy - c.dispLevel * effH;
+      /* star-river slot: full width, kept clear of the letter below */
+      var xGal = W * (0.13 + 0.74 * c.dispGx) +
+                 Math.sin(rotY * 0.6 + c.phase) * (4 + c.depth * 14) * me;
+      var yGal = H * ((landscape ? 0.17 : 0.20) +
+                      (landscape ? 0.56 : 0.48) * c.dispGy);
+      var x = clamp(xTree + (xGal - xTree) * me, 30, W - 30);
+      var y = yTree + (yGal - yTree) * me - lift +
+              Math.sin(t * (0.55 + c.depth * 0.35) + c.phase) * (2 + c.depth * 2.4) * me;
+      var scale = (c.sizeMul || 1) * (0.7 + 0.3 * enter) *
+                  (0.92 + 0.08 * zoom) * shrink * (0.82 + 0.18 * photoVis);
+      if (c.pressStart) {
+        var pp = clamp((nowMs - c.pressStart) / 560, 0, 1);
+        scale *= 1 - 0.1 * pp;
+      }
+      c.screenX = x; c.screenY = y; c.screenDepth = c.depth;
+      var sway = Math.sin(t * 0.7 + c.phase) * 1.4;
+      var rotY3d = (c.dispGx - 0.5) * -22 + Math.sin(t * 0.5 + c.phase) * 4;
+      var rotX3d = (c.dispGy - 0.45) * 10;
+      c.el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)' +
+        ' translate(-50%,-50%) perspective(640px)' +
+        ' rotateY(' + (rotY3d * me).toFixed(2) + 'deg)' +
+        ' rotateX(' + (rotX3d * me).toFixed(2) + 'deg)' +
+        ' rotate(' + (c.tilt + sway + extraRot).toFixed(2) + 'deg)' +
+        ' scale(' + scale.toFixed(3) + ')';
+      var op = enter * (0.52 + 0.48 * c.depth);
+      c.el.style.opacity = Math.min(1, op * fade * photoVis).toFixed(3);
+      var pe = photoVis > 0.55 ? 'auto' : 'none';
+      if (c._pe !== pe) { c._pe = pe; c.el.style.pointerEvents = pe; }
+      var zi = String(4 + Math.round(c.depth * 3));
+      if (c._zi !== zi) { c._zi = zi; c.el.style.zIndex = zi; }
+    }
+    /* on the gathered tree the cards are fully invisible: skip their
+       per-frame transform/filter work entirely (a fist gather should
+       get cheaper, not keep compositing hidden photos) */
+    var cardsHidden = photoVis <= 0.001 && morphTarget === 0 && !zoomOpen;
+    for (var i = 0; i < photoCards.length; i++) {
+      var c = photoCards[i], glide = 0.12;
+      if (cardsHidden) {
+        if (c.el.style.opacity !== '0') {
+          c.el.style.opacity = '0'; c.el.style.pointerEvents = 'none'; c._pe = 'none';
+        }
+        continue;
+      }
+      c.dispGx += (c.gx - c.dispGx) * glide;
+      c.dispGy += (c.gy - c.dispGy) * glide;
+      c.dispLevel += (c.level - c.dispLevel) * glide;
+      c.dispAngle += (c.angle - c.dispAngle) * glide;
+      render(c, 1, 0, 1, 0);
+    }
+    for (var d = dyingCards.length - 1; d >= 0; d--) {
+      var dc = dyingCards[d];
+      var prog = clamp((nowMs - dc.dyingStart) / 640, 0, 1);
+      var ease = prog * prog * (3 - 2 * prog);
+      render(dc, 1 - ease, ease * 20, 1 - 0.28 * ease, ease * 7);
+      if (prog >= 1) {
+        dyingCards.splice(d, 1);
+        if (dc.el.parentNode) dc.el.parentNode.removeChild(dc.el);
+        URL.revokeObjectURL(dc.url);
+      }
+    }
+  }
+
+  ['pointerdown', 'pointerup', 'click'].forEach(function (ev) {
+    addBtn.addEventListener(ev, function (e) { e.stopPropagation(); });
+    clearBtn.addEventListener(ev, function (e) { e.stopPropagation(); });
+    zoomDelete.addEventListener(ev, function (e) { e.stopPropagation(); });
+  });
+  /* long-press 添加照片 arms the clear-all confirmation; the click that
+     follows the long press must not open the picker */
+  var addLongTimer = null, suppressAddClick = false;
+  addBtn.addEventListener('pointerdown', function () {
+    suppressAddClick = false;   // a stale flag must not swallow this tap
+    if (addLongTimer) clearTimeout(addLongTimer);
+    addLongTimer = setTimeout(function () {
+      addLongTimer = null;
+      suppressAddClick = true;
+      buzz();
+      if (clearConfirm) { setClearConfirm(false); clearAllPhotos(); }
+      else armClearConfirm();
+    }, 620);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+    addBtn.addEventListener(ev, function () {
+      if (addLongTimer) { clearTimeout(addLongTimer); addLongTimer = null; }
+    });
+  });
+  addBtn.addEventListener('click', function () {
+    if (suppressAddClick) { suppressAddClick = false; return; }
+    if (clearConfirm) setClearConfirm(false);
+    photoInput.click();
+  });
+  clearBtn.addEventListener('click', function () {
+    if (clearConfirm) { setClearConfirm(false); clearAllPhotos(); }
+    else armClearConfirm();
+  });
+  zoomDelete.addEventListener('click', function () {
+    if (zoomIndex >= 0 && photoCards[zoomIndex]) deletePhoto(photoCards[zoomIndex]);
+  });
+  photoInput.addEventListener('click', function (e) { e.stopPropagation(); });
+  photoInput.addEventListener('change', function () {
+    addPhotos(photoInput.files);
+    photoInput.value = '';
+  });
+
+  /* ================================================================
+     Touch / mouse: drag with inertia, pinch zoom, tap, double-tap
+     ================================================================ */
+  var pointers = {}, lastPinchDist = 0, downInfo = null;
+  var lastTapAt = 0, singleTapTimer = null, lastMoveAt = 0;
+  var cardLongTimer = null, cardLongCard = null;
+
+  function cancelCardLongPress() {
+    if (cardLongTimer) { clearTimeout(cardLongTimer); cardLongTimer = null; }
+    if (cardLongCard) {
+      cardLongCard.pressStart = 0;
+      cardLongCard.el.classList.remove('pressing');
+      cardLongCard = null;
+    }
+  }
+
+  function handleTap(target) {
+    if (!coverOpened) return;
+    if (clearConfirm) setClearConfirm(false);
+    var cardEl = target && target.closest ? target.closest('.photo-card') : null;
+    if (photoZoom.classList.contains('open')) {
+      /* tap another card itself to switch; tap anywhere else (including a
+         card's enlarged hot zone) to close */
+      if (cardEl && !(target.classList && target.classList.contains('hit'))) {
+        var zi = photoCards.indexOf(cardEl._card);
+        if (zi >= 0 && zi !== zoomIndex) { openPhoto(zi, zoomScale); return; }
+      }
+      closePhoto(); return;
+    }
+    if (cardEl && photoVis > 0.55) {
+      var ci = photoCards.indexOf(cardEl._card);
+      if (ci >= 0) { openPhoto(ci, 1); return; }
+    }
+    if (!formed) { skipSequence(); return; }
+    var now = performance.now();
+    if (now - lastTapAt < 340) {
+      lastTapAt = 0;
+      if (singleTapTimer) { clearTimeout(singleTapTimer); singleTapTimer = null; }
+      if (morphTarget === 0) {
+        setMorph(1);
+        if (photoCards.length)
+          setHint(gestureOn ? '星河展开 · 两指捏合拿起照片 · 松开放回'
+                            : '星河展开 · 点按照片放大', 5200);
+      } else {
+        closePhoto(); setMorph(0);
+        if (photoCards.length)
+          setHint('照片已收起 · 双击散成星河再看', 5200);
+      }
+      return;
+    }
+    lastTapAt = now;
+    if (singleTapTimer) clearTimeout(singleTapTimer);
+    /* No camera request from here: firing getUserMedia from this timer
+       detaches it from the tap, and mobile browsers swallow such a
+       request silently — no prompt, no error. The button above the
+       letter is the one explicit place that asks for the camera. */
+    singleTapTimer = setTimeout(function () {
+      singleTapTimer = null; lastTapAt = 0;
+    }, 360);
+  }
+
+  stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  stage.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (Object.keys(pointers).length === 1) {
+      downInfo = { x: e.clientX, y: e.clientY, at: performance.now(), target: e.target };
+      /* long-press a card to delete it */
+      var cardEl = e.target && e.target.closest ? e.target.closest('.photo-card') : null;
+      if (cardEl && cardEl._card && photoVis > 0.55 && !photoZoom.classList.contains('open')) {
+        cardLongCard = cardEl._card;
+        cardLongCard.pressStart = performance.now();
+        cardLongCard.el.classList.add('pressing');
+        cardLongTimer = setTimeout(function () {
+          var card = cardLongCard;
+          cardLongTimer = null; cardLongCard = null;
+          downInfo = null;   // the release that follows is not a tap
+          if (card) deletePhoto(card);
+        }, 560);
+      }
+    } else { downInfo = null; cancelCardLongPress(); }
+    dragging = true; rotVel = 0; lastMoveAt = performance.now();
+  });
+  stage.addEventListener('pointermove', function (e) {
+    var p = pointers[e.pointerId];
+    if (!p) return;
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (lastPinchDist > 0) {
+        if (photoZoom.classList.contains('open')) {
+          /* two fingers scale the enlarged photo itself */
+          zoomScale = clamp(zoomScale * dist / lastPinchDist, 0.68, 1.95);
+          photoZoom.style.setProperty('--zoom-scale', zoomScale);
+        } else {
+          zoomTarget = clamp(zoomTarget * dist / lastPinchDist, 0.78, 1.65);
+        }
+      }
+      lastPinchDist = dist;
+      return;
+    }
+    if (downInfo && cardLongTimer &&
+        Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y) > 12)
+      cancelCardLongPress();
+    var dx = e.clientX - p.x;
+    var now = performance.now();
+    var dtm = Math.max(8, now - lastMoveAt) / 1000;
+    lastMoveAt = now;
+    if (!photoZoom.classList.contains('open')) {
+      rotY += dx * 0.0075;
+      rotVel = rotVel * 0.55 + (dx * 0.0075 / dtm) * 0.45;   // smoothed release velocity
+    }
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  });
+  function endPointer(e) {
+    var wasPinch = Object.keys(pointers).length >= 2;
+    delete pointers[e.pointerId];
+    if (Object.keys(pointers).length < 2) lastPinchDist = 0;
+    if (Object.keys(pointers).length === 0) {
+      dragging = false;
+      rotVel = clamp(rotVel, -2.6, 2.6);
+      if (performance.now() - lastMoveAt > 90) rotVel = 0;  // held still before release
+    }
+    cancelCardLongPress();
+    if (e.type === 'pointerup' && downInfo && !wasPinch) {
+      var dxT = e.clientX - downInfo.x, dyT = e.clientY - downInfo.y;
+      var moved = Math.hypot(dxT, dyT);
+      var dur = performance.now() - downInfo.at;
+      var horiz = Math.abs(dxT) > Math.abs(dyT) * 1.35;
+      if (photoZoom.classList.contains('open') && horiz &&
+          Math.abs(dxT) > 36 && dur < 800 && photoCards.length > 1) {
+        stepSelection(dxT < 0 ? 1 : -1);          // swipe left: next photo
+      } else if (moved < 12 && dur < 450) handleTap(downInfo.target);
+    }
+    downInfo = null;
+  }
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+  window.addEventListener('keydown', function (e) {
+    if (!formed) return;
+    /* holding Space/Enter must not machine-gun the toggle */
+    if (e.repeat && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (e.key === 'Escape') {
+      if (photoZoom.classList.contains('open')) closePhoto();
+      else setMorph(0);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      if (photoCards.length) { setMorph(1); stepSelection(e.key === 'ArrowRight' ? 1 : -1); }
+    } else if (e.key === 'Enter' && photoCards.length && !photoZoom.classList.contains('open')) {
+      openPhoto(selectedIndex >= 0 ? selectedIndex : 0, 1);
+    } else if (e.key === ' ') { e.preventDefault(); setMorph(morphTarget === 1 ? 0 : 1); if (morphTarget === 0) closePhoto(); }
+  });
+  stage.addEventListener('wheel', function (e) {
+    zoomTarget = clamp(zoomTarget - e.deltaY * 0.0011, 0.78, 1.65);
+  }, { passive: true });
+
+  /* ================================================================
+     Gesture control (MediaPipe Hands). The video element is fully
+     hidden — only a small glowing dot shows recognition state.
+     ================================================================ */
+  var camVideo = document.getElementById('camVideo');
+  var gestureDot = document.getElementById('gestureDot');
+  var gDot = document.getElementById('gDot');
+  var gLabel = document.getElementById('gLabel');
+  var hands = null, camStream = null, camRaf = 0, camBusy = false, lastCamTime = -1;
+  var gestureFailed = false;      // last attempt failed: button offers a retry (never a lockout)
+  var gestureWatchdog = null;     // model never produced a result: fall back to touch
+  var sendFailures = 0;
+  var emaExt = null, emaTriPinch = null, emaPalmX = null, prevPalmX = null;
+  /* dedicated two-finger pinch detector (thumb tip + index tip), separate
+     from the fist/open voting: it reacts to the closing trend itself, so
+     a quick pinch fires even if the tips never quite touch in landmarks */
+  var pinchState = 'idle';        // idle -> held (fired) -> idle (released)
+  var pinchEnterFrames = 0, pinchFiredAt = 0, pinchAboveSince = 0, pinchDeepAt = 0;
+  var pinchPoseOk = false, pinchTrend = false, pinchRise = 0, pinchApproach = false;
+  var pinchOthersCurled = false;  // no other finger even half-extended
+  var pinchHistory = [];          // {t, r} recent pinch ratios, for trend/rise
+  var emaPinchScale = null;       // aspect-corrected palm scale for pinch metrics
+  var emaThumbOut = null;         // thumb tip -> pinky knuckle (aspect-corrected)
+  var emaFinger = null;                 // per-finger extension scores, index first
+  var emaAngle = null;                  // per-finger PIP joint angles, index first
+  var emaClusterPalm = null;            // pinch point distance from the palm centre
+  var emaThumbTuck = null;              // thumb tip -> pinky knuckle, in hand sizes
+  var emaHandScale = null;              // smoothed palm scale: every distance is
+                                        // normalised by it, so thresholds hold
+                                        // near or far from the camera
+  var lastFistSeen = 0;                 // brief 'none' frames do not restart a fist hold
+  var fistForming = false;              // all fingers actively curling together:
+                                        // a fist closing, not a pinch — pinch must
+                                        // not fire mid-close and bounce the scene
+  var extHistory = [];                  // {t, e, o} extension trend, for fistForming
+  var fistLatchedUntil = 0;             // after a fist gathers the tree, pinch/open
+                                        // misreads are ignored briefly so the scene
+                                        // cannot bounce straight back out
+  var candidate = 'none', candidateSince = 0, activeGesture = 'none', gestureCooldown = 0;
+  var lastLabel = '';
+  /* consecutive-frame voting: a state-changing gesture needs several
+     agreeing frames inside a short window, so one misread frame can
+     never fire it; fingertip selection itself stays on the raw frame */
+  var voteHistory = [];                 // {t, g} of recent filtered frames
+  var lowConfFrames = 0;                // consecutive low-confidence frames
+  var lastPalmCenter = null;            // for rejecting teleporting landmarks
+  var lastHandSeen = 0;                 // brief tracking loss must not drop a held photo
+
+  /* One Euro filter: heavy smoothing at rest (no jitter on the highlight),
+     light smoothing in a fast sweep (no lag behind the finger) */
+  function makeOneEuro(minCutoff, beta) {
+    var xPrev = null, dxPrev = 0, tPrev = 0;
+    function alpha(cutoff, dt) {
+      var tau = 1 / (2 * Math.PI * cutoff);
+      return 1 / (1 + tau / dt);
+    }
+    return {
+      filter: function (x, tMs) {
+        if (xPrev === null) { xPrev = x; tPrev = tMs; return x; }
+        var dt = clamp((tMs - tPrev) / 1000, 0.004, 0.12);
+        tPrev = tMs;
+        var dx = (x - xPrev) / dt;
+        dxPrev += alpha(1.0, dt) * (dx - dxPrev);
+        var cutoff = minCutoff + beta * Math.abs(dxPrev);
+        xPrev += alpha(cutoff, dt) * (x - xPrev);
+        return xPrev;
+      },
+      reset: function () { xPrev = null; dxPrev = 0; }
+    };
+  }
+  var palmFilterX = makeOneEuro(1.1, 2.2);
+
+  /* votes for g in the recent window (wider for a fist, whose hold is
+     long anyway, so a slow camera still accumulates enough frames) */
+  function votesFor(g, now) {
+    var windowMs = g === 'fist' ? 460 : 280, n = 0;
+    for (var i = voteHistory.length - 1; i >= 0; i--) {
+      if (now - voteHistory[i].t > windowMs) break;
+      if (voteHistory[i].g === g) n++;
+    }
+    return n;
+  }
+  function votesNeeded(g) {
+    return g === 'fist' ? 4 : g === 'none' ? 1 : 2;   // pinch/open react fast
+  }
+  /* state-machine isolation: each state only listens for its own gestures.
+     Viewing a photo ignores pointing and open palm outright; on the
+     gathered tree a fist is meaningless and cannot arm anything. The raw
+     classification still drives labels, only actions are filtered. */
+  function gestureAllowed(g) {
+    if (photoZoom.classList.contains('open'))
+      return g === 'pinch' || g === 'fist' || g === 'open' || g === 'none';
+    if (morphTarget === 0)
+      return g !== 'fist';
+    return true;
+  }
+
+  function setGestureUI(label, state) {
+    if (label !== lastLabel) { gLabel.textContent = label; lastLabel = label; }
+    gestureDot.classList.toggle('searching', state === 'searching');
+    gestureDot.classList.toggle('seen', state === 'seen');
+  }
+  function dist2(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+  /* landmarks are normalised per-axis, so on a portrait phone feed a
+     horizontal gap reads larger than the same vertical gap. Pinch metrics
+     use true geometry: x scaled by the video aspect, making the
+     thumb-index / palm ratio identical however the hand is turned. */
+  function distA(a, b) {
+    var aspect = (camVideo.videoWidth && camVideo.videoHeight)
+      ? clamp(camVideo.videoWidth / camVideo.videoHeight, 0.4, 2.5) : 1;
+    return Math.hypot((a.x - b.x) * aspect, a.y - b.y);
+  }
+
+  /* joint angle at b, in degrees: ~175 straight, ~70 fully curled */
+  function jointAngle(a, b, c) {
+    var v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+    var m = Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y);
+    if (m < 1e-6) return 180;
+    return Math.acos(clamp((v1x * v2x + v1y * v2y) / m, -1, 1)) * 180 / Math.PI;
+  }
+
+  /* Landmark-normalised classification. Every distance is divided by a
+     smoothed palm scale (wrist->middle knuckle blended with knuckle-row
+     width), so the same thresholds work with the hand near or far.
+     Each finger's extension blends two independent signals: tip-to-wrist
+     over pip-to-wrist distance (~1.35 extended, ~1.0 curled) and the PIP
+     joint angle, which widens the gap between pointing and a fist.
+     In a fist the thumb tip sits right by the index tip, so tip distance
+     alone cannot tell a fist from a pinch — but stacking independent
+     gates (two other fingers up, pinch point far from the palm, thumb
+     far out, index angle wide) made a natural pinch, other fingers
+     loosely curled, fail at least one gate almost every time. The
+     balance now: a pinch only needs one of middle/ring/pinky even
+     half-extended and an index that is not folded right back, and the
+     anti-fist block is a single conjunction — all four fingers bent
+     AND thumb tucked across the palm AND pinch point pulled in against
+     the palm, all at once. A natural pinch breaks at least one of the
+     three (thumb stays on the index side, pinch point stays out, or a
+     finger stays half up); a real fist satisfies all three. A fist
+     then still has to be held (see requiredHold) before it acts, and
+     every action additionally needs consecutive-frame votes. */
+  function classify(lm, now) {
+    var wrist = lm[0];
+    /* palm scale: length is stable, width confirms it; smoothed and
+       rate-clamped so one noisy frame cannot rescale every threshold */
+    var rawScale = Math.max(0.02,
+      dist2(wrist, lm[9]) * 0.72 + (dist2(lm[5], lm[17]) / 0.89) * 0.28);
+    if (emaHandScale === null) emaHandScale = rawScale;
+    else {
+      var clamped = clamp(rawScale, emaHandScale * 0.82, emaHandScale * 1.22);
+      emaHandScale = emaHandScale * 0.62 + clamped * 0.38;
+    }
+    var handSize = emaHandScale;
+    var tips = [8, 12, 16, 20], pips = [6, 10, 14, 18],
+        mcps = [5, 9, 13, 17], sum = 0, ratios = [], pipAngles = [];
+    for (var i = 0; i < 4; i++) {
+      sum += dist2(lm[tips[i]], wrist);
+      var ratio = dist2(lm[tips[i]], wrist) /
+                  Math.max(0.01, dist2(lm[pips[i]], wrist));
+      /* angle confirmation: straight PIP boosts the score, curled PIP
+         pulls it down — the two classes separate further apart */
+      var pipAngle = jointAngle(lm[mcps[i]], lm[pips[i]], lm[tips[i]]);
+      pipAngles.push(pipAngle);
+      var straight = clamp((pipAngle - 95) / 75, 0, 1);
+      ratios.push(ratio * (0.84 + 0.32 * straight));
+    }
+    var ext = (sum / 4) / handSize;                            // fist ~1.1 · open ~2.0
+    /* two-finger pinch metrics, all aspect-corrected and divided by an
+       aspect-corrected palm scale, so one set of thresholds holds near
+       or far, portrait or landscape:
+         ratio      thumb tip to index tip / palm — touching ~0.05-0.25,
+                    close ~0.4, relaxed apart ~0.7-1.2
+         clusterOut pinch point's distance from the wrist / palm — held
+                    out ~1.05-1.45, a fist's tucked tips ~0.95-1.05
+         thumbOut   thumb tip to pinky knuckle / palm — pinching on the
+                    index side ~0.65-0.9, thumb folded across a fist
+                    ~0.25-0.55 */
+    var rawPinchScale = Math.max(0.02,
+      distA(wrist, lm[9]) * 0.72 + (distA(lm[5], lm[17]) / 0.89) * 0.28);
+    if (emaPinchScale === null) emaPinchScale = rawPinchScale;
+    else {
+      var clampedP = clamp(rawPinchScale, emaPinchScale * 0.8, emaPinchScale * 1.25);
+      emaPinchScale = emaPinchScale * 0.35 + clampedP * 0.65;
+    }
+    var triPinch = distA(lm[4], lm[8]) / emaPinchScale;
+    var pinchPoint = { x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
+    var clusterOut = distA(pinchPoint, wrist) / emaPinchScale;
+    /* pinch point to the palm centre (wrist/middle-knuckle midpoint):
+       held out to pinch ~0.6-0.9, tucked into a fist ~0.35-0.5 */
+    var clusterPalm = distA(pinchPoint,
+      { x: (wrist.x + lm[9].x) / 2, y: (wrist.y + lm[9].y) / 2 }) / emaPinchScale;
+    var thumbOut = distA(lm[4], lm[17]) / emaPinchScale;
+    var thumbTuck = dist2(lm[4], lm[17]) / handSize;           // tucked ~0.5 · out ~1.8
+    /* heavy weight on the newest sample: a pinch registers on the frame
+       it happens, not several frames later */
+    emaExt = emaExt === null ? ext : emaExt * 0.22 + ext * 0.78;
+    emaTriPinch = emaTriPinch === null ? triPinch : emaTriPinch * 0.08 + triPinch * 0.92;
+    emaClusterPalm = emaClusterPalm === null ? clusterPalm
+      : emaClusterPalm * 0.18 + clusterPalm * 0.82;
+    emaThumbOut = emaThumbOut === null ? thumbOut
+      : emaThumbOut * 0.18 + thumbOut * 0.82;
+    /* closing/opening trend over the last ~160ms: a fast drop toward a
+       pinch counts before the tips fully meet (occlusion often keeps
+       the landmarks a little apart), and a fast rise counts as letting
+       go even if the fingers only relax to a moderate gap */
+    var prevRatio = pinchHistory.length ? pinchHistory[pinchHistory.length - 1].r : null;
+    pinchHistory.push({ t: now, r: emaTriPinch });
+    while (pinchHistory.length && now - pinchHistory[0].t > 450) pinchHistory.shift();
+    var oldSample = null;
+    for (var hs = 0; hs < pinchHistory.length; hs++) {
+      var age = now - pinchHistory[hs].t;
+      if (age >= 60 && age <= 300 &&
+          (!oldSample || Math.abs(age - 140) < Math.abs(now - oldSample.t - 140)))
+        oldSample = pinchHistory[hs];
+    }
+    pinchRise = oldSample ? emaTriPinch - oldSample.r : 0;
+    pinchTrend = !!oldSample && (oldSample.r - emaTriPinch) > 0.13 &&
+                 emaTriPinch < 0.76 &&
+                 (prevRatio === null || emaTriPinch <= prevRatio + 0.08);
+    emaThumbTuck = emaThumbTuck === null ? thumbTuck
+      : emaThumbTuck * 0.25 + thumbTuck * 0.75;
+    if (emaFinger === null) emaFinger = ratios.slice();
+    else for (var j = 0; j < 4; j++) emaFinger[j] = emaFinger[j] * 0.22 + ratios[j] * 0.78;
+    if (emaAngle === null) emaAngle = pipAngles.slice();
+    else for (var k = 0; k < 4; k++) emaAngle[k] = emaAngle[k] * 0.25 + pipAngles[k] * 0.75;
+    var index = emaFinger[0];
+    var otherAvg = (emaFinger[1] + emaFinger[2] + emaFinger[3]) / 3;
+    var otherMax = Math.max(emaFinger[1], emaFinger[2], emaFinger[3]);
+    var rawMax = Math.max(ratios[0], ratios[1], ratios[2], ratios[3]);
+    /* raw sample counts too: mid-transition the EMA can lag a straightening
+       index finger, and that lag must never read as a fist */
+    var indexExtended = index > 1.14 || ratios[0] > 1.22;
+    /* Is the whole hand actively curling into a fist? Closing a fist
+       passes through a pinch-like pose (thumb meets index while the
+       other fingers are still half up), and the pinch detector reacting
+       to that instant would expand the galaxy / pop a photo open just
+       before the fist gathers the tree — the scene bounces and looks
+       like it restarted. A real pinch only moves thumb+index: overall
+       extension barely drops and the other fingers stay put. A fist
+       drops extension fast WITH the other fingers curling too. */
+    extHistory.push({ t: now, e: emaExt, o: otherAvg });
+    while (extHistory.length && now - extHistory[0].t > 450) extHistory.shift();
+    var oldExt = null;
+    for (var es = 0; es < extHistory.length; es++) {
+      var eAge = now - extHistory[es].t;
+      if (eAge >= 90 && eAge <= 240 &&
+          (!oldExt || Math.abs(eAge - 160) < Math.abs(now - oldExt.t - 160)))
+        oldExt = extHistory[es];
+    }
+    fistForming = !!oldExt && oldExt.e - emaExt > 0.34 &&
+                  otherAvg < 1.12 && oldExt.o - otherAvg > 0.20;
+
+    /* How many of middle/ring/pinky are even half-extended? A natural
+       loose curl counts (score ~0.95 with the PIP past ~100°, or a
+       straighter joint at a lower score); a fist's fully folded fingers
+       do not (score under ~0.9, PIP under ~90°). Only ONE such finger
+       is asked for — the other two may curl however they like. Raw
+       samples lead so curling into a fist closes this at once; the EMA
+       only rescues a finger the raw frame momentarily undersells. */
+    var semiCount = 0;
+    for (var f = 1; f < 4; f++) {
+      if (ratios[f] >= 0.98 ||
+          (ratios[f] >= 0.88 && pipAngles[f] >= 95) ||
+          (ratios[f] >= 0.82 && pipAngles[f] >= 115) ||
+          (emaFinger[f] >= 1.04 && ratios[f] >= 0.84))
+        semiCount++;
+    }
+    pinchOthersCurled = semiCount < 1;
+    /* a pinching index bends down to meet the thumb, so its PIP can be
+       well under a right angle; only folded right back (~60s°) fails */
+    var indexAngleOk = pipAngles[0] >= 64 ||
+                       (emaAngle[0] >= 80 && pipAngles[0] >= 56);
+    /* The anti-fist block, and the only one: all four fingers bent AND
+       thumb tucked across the palm (tip pulled toward the pinky side)
+       AND the pinch point pulled in against the palm — all three at
+       once. Each alone also happens in a natural pinch (others curl,
+       thumb crosses a little, pinch point sits low), so none of them
+       blocks on its own any more; a real fist is the pose that does
+       all three together. Raw-or-EMA minima keep it responsive as the
+       fist closes, without one noisy frame inventing it. */
+    var allFourBent = true;
+    for (var bf = 0; bf < 4; bf++)
+      if (ratios[bf] >= 1.06 || pipAngles[bf] >= 102) allFourBent = false;
+    var thumbTuckedIn = Math.min(thumbOut, emaThumbOut) < 0.52;
+    var pinchNearPalm = Math.min(clusterPalm, emaClusterPalm) < 0.54;
+    var fistCore = allFourBent && thumbTuckedIn && pinchNearPalm;
+    /* two-finger pinch pose: thumb meets index, at least one other
+       finger half-extended, index not folded right back, and not the
+       core fist above. Distance bands are looser than the strict
+       version: entering < 0.58, or a fast closing trend below 0.74
+       confirmed by the next frame staying closed; release is judged
+       by the pinch detector with its own higher band. */
+    pinchPoseOk = semiCount >= 1 && indexAngleOk && !fistCore &&
+                  index > 0.50 && index < 1.70;
+    /* a core-fist hand cancels the closing-trend trigger outright:
+       the trend may only ever fire from a pose that could be a pinch */
+    if (!pinchPoseOk) pinchTrend = false;
+    pinchApproach = pinchPoseOk && emaTriPinch >= 0.58 && emaTriPinch < 0.92;
+
+    /* fist: four fingers curled with the thumb tucked in, or every
+       other finger fully folded with the index folded back and the
+       pinch point pulled in (thumb resting over the fist counts too).
+       But a plausible pinch outranks it: a natural pinch with the
+       other fingers loosely curled also looks fist-like by extension
+       alone, and letting the fist win there would collapse the tree
+       ~0.85s into holding a photo up. So while the pinch pose holds
+       and the tips are close, this is a pinch; the fist only takes
+       over once the hand really closes (semiCount/core above fail). */
+    var fistExt = morphTarget === 1 ? 1.22 : 1.30;
+    var fistTuck = morphTarget === 1 ? 1.12 : 1.28;
+    var fistPose =
+      (!indexExtended && otherMax < 1.13 && index < 1.13 && rawMax < 1.20 &&
+       emaExt < fistExt && emaThumbTuck < fistTuck) ||
+      (semiCount === 0 && !indexAngleOk && index < 1.12 &&
+       emaExt < 1.38 && clusterOut < 1.10);
+    if (fistPose && !(pinchPoseOk && emaTriPinch < 0.76)) return 'fist';
+    if (pinchPoseOk && emaTriPinch < 0.76 &&
+        (emaTriPinch < 0.62 || pinchTrend || pinchState === 'held' ||
+         candidate === 'pinch')) return 'pinch';
+    /* open palm: every finger up, index included; once open the
+       exit threshold drops so a relaxed palm does not flicker */
+    var openThresh = candidate === 'open' ? 1.48 : 1.62;
+    if (emaExt > openThresh && otherAvg > (candidate === 'open' ? 1.16 : 1.26))
+      return 'open';
+    /* index clearly extended on its own is not a gesture any more
+       (no index-finger selection) — and it is never a fist */
+    if (indexExtended && emaTriPinch > 0.76) return 'none';
+    if (emaExt > openThresh) return 'open';
+    return 'none';
+  }
+  /* How long a gesture must be held before it acts. A fist is a deliberate
+     long-press: ~600ms normally, longer while choosing / viewing photos,
+     so a brief misread while pointing can never collapse back to the tree.
+     Releasing early cancels — the label shows the progress. */
+  function requiredHold(g) {
+    if (g === 'pinch') return 0;       // pinch has its own detector below
+    if (g !== 'fist')
+      /* right after a fist gathered the tree, an open palm must be held
+         a beat longer: relaxing fingers must not bounce straight back
+         out to the galaxy, a deliberate open palm still scatters */
+      return g === 'open' && performance.now() < fistLatchedUntil ? 320 : 90;
+    if (photoZoom.classList.contains('open')) return 850;
+    if (morphTarget === 1 && photoCards.length) return 800;
+    return 600;
+  }
+
+  function resetPinchDetector() {
+    pinchState = 'idle'; pinchEnterFrames = 0; pinchReleaseFrames = 0;
+    pinchAboveSince = 0; pinchDeepAt = 0; pinchHistory = [];
+    pinchPoseOk = false; pinchTrend = false; pinchRise = 0; pinchApproach = false;
+    pinchOthersCurled = false;
+  }
+  /* Pinch detector, run on every hand frame. A clearly deep ratio
+     (< 0.46) or a closing trend already below 0.62 fires on one frame;
+     a marginal entry (ratio < 0.58, or trend below 0.74) needs a second
+     agreeing frame — tips near, not necessarily touching, since
+     occlusion keeps the landmarks apart. A single deep frame followed
+     by an immediate rebound is a completed quick pinch and fires too.
+     Releasing sits a band higher than entering, so wobble around the
+     entry line cannot drop the photo: ratio clearly open (> 0.78), a
+     fast opening rise past 0.64, or a sustained gap above 0.66 — a
+     natural relaxed let-go counts, no wide-open palm required. */
+  function updatePinch(now, g) {
+    var r = emaTriPinch;
+    if (r === null) return;
+    if (pinchState === 'idle') {
+      /* a core-fist hand never enters, and a deep frame followed by
+         closing into a fist is not a quick pinch either: entering,
+         trend and rebound all require a pose that could be a pinch.
+         Likewise a hand actively curling into a fist (fistForming), a
+         fist just seen, or the brief latch after a fist gathered the
+         tree: the pinch-like instant mid-close must never fire, or
+         the galaxy/photo pops out and the fist then gathers it back —
+         which reads as the whole scene restarting. */
+      if (!pinchPoseOk || g === 'fist' || fistForming ||
+          candidate === 'fist' || now < fistLatchedUntil ||
+          (lastFistSeen && now - lastFistSeen < 400)) {
+        pinchEnterFrames = 0; pinchDeepAt = 0; return;
+      }
+      /* second frame may merely stay closed (< 0.66) without rebounding:
+         trend frame + brief stability is enough, but merely relaxing
+         to a moderate gap (~0.71) never confirms */
+      var entering = pinchPoseOk && (r < 0.58 || (pinchTrend && r < 0.74) ||
+                       (pinchEnterFrames >= 1 && r < 0.66 && pinchRise < 0.14));
+      if (entering) {
+        pinchEnterFrames++;
+        if (r < 0.50) pinchDeepAt = now;
+        /* a clearly deep pinch, or a closing trend already close, fires
+           on this single frame; a marginal entry still needs a second */
+        var framesNeeded = (r < 0.46 || (pinchTrend && r < 0.62)) ? 1 : 2;
+        if (pinchEnterFrames >= framesNeeded) { pinchEnterFrames = 0; firePinch(now); }
+      } else {
+        if (pinchDeepAt && now - pinchDeepAt < 500 && r > 0.68) {
+          pinchEnterFrames = 0; firePinch(now);   // quick pinch, already rebounding
+        } else pinchEnterFrames = 0;
+      }
+    } else {
+      if (r > 0.66) { if (!pinchAboveSince) pinchAboveSince = now; }
+      else pinchAboveSince = 0;
+      var releasing = r > 0.78 || (r > 0.64 && pinchRise > 0.15) ||
+                      (pinchAboveSince && now - pinchAboveSince > 300);
+      pinchReleaseFrames = releasing ? pinchReleaseFrames + 1 : 0;
+      var releaseNeeded = r > 0.84 ? 1 : 2;
+      if (pinchReleaseFrames >= releaseNeeded && now - pinchFiredAt > 300) releasePinch(now);
+    }
+  }
+  function firePinch(now) {
+    pinchState = 'held'; pinchFiredAt = now;
+    pinchReleaseFrames = 0; pinchAboveSince = 0; pinchDeepAt = 0;
+    activeGesture = 'pinch';
+    gestureCooldown = now + 120;   // short: quick successive pinches switch
+    if (!photoCards.length) { promptAddPhoto(); return; }
+    if (morphTarget === 0 && !photoZoom.classList.contains('open')) {
+      setMorph(1);
+      setHint('星河展开 · 松开再捏合拿起照片', 5200);
+      return;
+    }
+    /* pick up the next photo in turn and hold it up while pinched;
+       releasing the two fingers returns to the star river, and the
+       next quick pinch picks up the following photo */
+    selectedIndex = selectedIndex < 0 ? 0
+      : (selectedIndex + 1) % photoCards.length;
+    pinchHolding = true; pinchReleaseFrames = 0;
+    openPhoto(selectedIndex, 1);
+    if (zoomImg.animate) zoomImg.animate(
+      [{ opacity: 0.3, transform: 'scale(.94)' },
+       { opacity: 1, transform: 'scale(1)' }],
+      { duration: 280, easing: 'ease-out' });
+    setHint('第 ' + (selectedIndex + 1) + ' / ' + photoCards.length +
+            ' 张 · 松开放回星河 · 再捏合下一张', 3000);
+  }
+  function releasePinch(now) {
+    pinchState = 'idle'; pinchReleaseFrames = 0;
+    pinchAboveSince = 0; pinchEnterFrames = 0; pinchDeepAt = 0;
+    if (activeGesture === 'pinch') activeGesture = 'none';
+    if (pinchHolding) {
+      pinchHolding = false;
+      closePhoto(); setMorph(1);
+      setHint('已放回星河 · 再捏合拿起下一张', 3000);
+    }
+  }
+
+  function applyGesture(g, now) {
+    if (g === 'pinch') return;   // handled by updatePinch, frame by frame
+    if (g === activeGesture || now < gestureCooldown) return;
+    activeGesture = g;
+    if (g === 'fist') {
+      /* Held fist: gather the tree, photos hidden — and nothing else.
+         It never replays the intro (code/gift), never resets photos or
+         state; on an already-gathered tree it is a pure no-op. The
+         latch then ignores pinch/open misreads for a beat so the
+         scene cannot bounce back out and look restarted. */
+      pinchHolding = false; resetPinchDetector();
+      fistLatchedUntil = now + 900;
+      gestureCooldown = now + 380;
+      var wasExpanded = morphTarget === 1 || photoZoom.classList.contains('open');
+      if (!wasExpanded) return;
+      closePhoto(); setMorph(0);
+      if (photoCards.length)
+        setHint('照片已收起 · 张掌散成星河再看', 6000);
+    } else if (g === 'open') {
+      /* open palm: scatter into the star river; hand left/right turns it.
+         While a photo is held up, opening the palm puts it back. */
+      pinchHolding = false; resetPinchDetector();
+      if (photoZoom.classList.contains('open')) closePhoto();
+      var wasTree = morphTarget === 0;
+      setMorph(1); gestureCooldown = now + 240;
+      if (wasTree && photoCards.length)
+        setHint('星河展开 · 两指捏合拿起照片 · 松开放回', 5200);
+    }
+  }
+
+  function onHandResults(results) {
+    var now = performance.now();
+    if (gestureWatchdog) { clearTimeout(gestureWatchdog); gestureWatchdog = null; }
+    if (!results.multiHandLandmarks || !results.multiHandLandmarks.length) {
+      /* A momentary tracking loss — a fist occludes its own fingers, so
+         this is common exactly while fist-ing — is not a reset: give
+         the hand a grace window to come back with candidate, votes and
+         smoothing intact, instead of wiping recognition state on the
+         first empty frame and re-detecting from scratch (which also
+         restarted the fist hold and could bounce the scene). Only a
+         hand that stays gone past the grace is really gone. */
+      var graceMs = pinchHolding ? 900 : 700;
+      if (lastHandSeen && now - lastHandSeen < graceMs) {
+        setGestureUI(pinchHolding ? '捏住拿起中 · 把手放回画面里'
+                                  : '把手放进画面里', 'searching');
+        return;
+      }
+      setGestureUI('把手放进画面里', 'searching');
+      prevPalmX = null; candidate = 'none'; activeGesture = 'none';
+      emaExt = emaTriPinch = emaPalmX = emaFinger = null;
+      emaThumbTuck = null; emaHandScale = null;
+      emaAngle = null; emaClusterPalm = null;
+      emaPinchScale = null; emaThumbOut = null; resetPinchDetector();
+      fistForming = false; extHistory = []; fistLatchedUntil = 0;
+      if (pinchHolding) { pinchHolding = false; closePhoto(); }
+      voteHistory = []; lowConfFrames = 0; lastPalmCenter = null;
+      palmFilterX.reset();
+      return;
+    }
+    lastHandSeen = now;
+    var lm = results.multiHandLandmarks[0];
+    /* confidence gate: a low-score frame, or landmarks teleporting across
+       the frame, are ignored entirely — they neither move the highlight
+       nor vote. A long run of them means the hand is really gone. */
+    var handScore = (results.multiHandedness && results.multiHandedness[0] &&
+                     typeof results.multiHandedness[0].score === 'number')
+      ? results.multiHandedness[0].score : 1;
+    var palmCenter = { x: (lm[0].x + lm[9].x) / 2, y: (lm[0].y + lm[9].y) / 2 };
+    var teleported = lastPalmCenter &&
+      Math.hypot(palmCenter.x - lastPalmCenter.x,
+                 palmCenter.y - lastPalmCenter.y) > 0.38 && handScore < 0.85;
+    if (handScore < 0.35 || teleported) {
+      if (++lowConfFrames > 14) {
+        candidate = 'none'; activeGesture = 'none'; voteHistory = [];
+        lastPalmCenter = null; lowConfFrames = 0;
+        setGestureUI('把手放进画面里', 'searching');
+      }
+      return;
+    }
+    lowConfFrames = 0;
+    lastPalmCenter = palmCenter;
+    emaPalmX = palmFilterX.filter(lm[9].x, now);
+
+    var g = classify(lm, now);
+    /* pinch enter/release runs on this frame's ratio and trend directly,
+       ahead of the slower fist/open voting below */
+    updatePinch(now, g);
+    /* state-machine isolation + consecutive-frame voting: only gestures
+       the current state listens for may become candidates, and a gesture
+       acts only after several agreeing frames AND its minimum hold */
+    var actG = gestureAllowed(g) ? g : 'none';
+    voteHistory.push({ t: now, g: actG });
+    while (voteHistory.length && now - voteHistory[0].t > 500) voteHistory.shift();
+    if (g === 'fist') lastFistSeen = now;   // raw fist, even on the tree where
+                                            // it cannot act: it still arms the
+                                            // pinch veto in updatePinch
+    if (actG !== candidate) {
+      /* a one-or-two-frame 'none' inside an intentional fist hold does not
+         restart the timer; any real gesture (pointing above all) does */
+      if (!(candidate === 'fist' && actG === 'none' && now - lastFistSeen < 220)) {
+        candidate = actG; candidateSince = now;
+      }
+    }
+    if (actG !== 'pinch' && candidate === actG &&
+        now - candidateSince >= requiredHold(actG) &&
+        votesFor(actG, now) >= votesNeeded(actG))
+      applyGesture(actG, now);
+    var zoomOpen = photoZoom.classList.contains('open');
+    var n = photoCards.length;
+    if (prevPalmX !== null && g === 'open' && !zoomOpen) {
+      var dx = prevPalmX - emaPalmX;
+      /* open palm moving left/right turns the star river */
+      if (Math.abs(dx) < 0.09) rotY += dx * (morphTarget === 1 ? 4.4 : 2.0);
+    }
+    prevPalmX = emaPalmX;
+    var pinchClose = emaTriPinch === null ? 0
+      : clamp((0.86 - emaTriPinch) / 0.44, 0, 1);
+    gDot.style.transform = 'translateX(' +
+      ((0.5 - emaPalmX) * 14).toFixed(1) + 'px) scale(' +
+      (activeGesture !== 'none' ? 1.45 : 1 + pinchClose * 0.55).toFixed(2) + ')';
+
+    var label;
+    if (candidate === 'fist' && activeGesture !== 'fist' &&
+        (morphTarget === 1 || zoomOpen)) {
+      /* fist hold in progress: show it counting, releasing cancels */
+      var holdPct = Math.round(clamp(
+        (now - candidateSince) / requiredHold('fist'), 0, 1) * 100);
+      label = '握拳保持回树 ' + holdPct + '% · 松开取消';
+    }
+    else if (g === 'fist' && morphTarget === 0)
+      label = n > 0 ? '已回到圣诞树 · 张掌散成星河' : '握拳 · 已聚成树';
+    else if (pinchOthersCurled && !pinchHolding && morphTarget === 1 && n > 0 &&
+             emaTriPinch !== null && emaTriPinch < 0.76)
+      label = '捏合时留一根手指自然半伸 · 握拳保持回树';
+    else if (zoomOpen)
+      label = pinchHolding ? '捏住拿起中 · 松开放回星河'
+        : '两指捏合拿起下一张 · 握拳保持回树';
+    else if (g === 'open') label = n > 0 ? '张掌星河 · 左右移动转动 · 两指捏合拿起' : '张掌 · 散成星河';
+    else if (g === 'pinch')
+      label = !n ? '两指捏合 · 先添加照片' : '捏合中 · 拿起照片';
+    else if (pinchApproach && n > 0 && morphTarget === 1 && !zoomOpen)
+      label = '拇指食指再靠近一点 · 捏合拿起';
+    else if (morphTarget === 0 && n > 0) label = '张掌 · 散成星河看照片';
+    else label = n > 0 ? '两指捏合拿起照片 · 握拳保持回树' : '张掌散成星河 · 握拳保持聚树';
+    setGestureUI(label, 'seen');
+  }
+
+  var gestureBtn = document.getElementById('gestureBtn');
+  var gestureBtnLabel = document.getElementById('gestureBtnLabel');
+  var gestureMsg = document.getElementById('gestureMsg');
+  var gestureWhy = document.getElementById('gestureWhy');
+  var gestureMsgTimer = null;
+  var gestureAttempt = 0;        // token: only the latest tap may start gestures
+  var gestureCamWatchdog = null; // camera request got no answer at all
+  function showGestureMsg(why) {
+    gestureWhy.textContent = why;
+    gestureMsg.classList.add('show');
+    if (gestureMsgTimer) clearTimeout(gestureMsgTimer);
+    gestureMsgTimer = setTimeout(function () {
+      gestureMsgTimer = null;
+      gestureMsg.classList.remove('show');
+    }, 11000);
+  }
+  function hideGestureMsg() {
+    if (gestureMsgTimer) { clearTimeout(gestureMsgTimer); gestureMsgTimer = null; }
+    gestureMsg.classList.remove('show');
+  }
+  /* The button is the explicit way in: visible whenever the tree has
+     formed and gestures are off, labelled as a retry after a failure.
+     Its click requests the camera synchronously (see startGesture). */
+  function updateGestureButton() {
+    gestureBtn.classList.toggle('show', formed && !gestureOn);
+    gestureBtn.disabled = gestureStarting;
+    gestureBtnLabel.textContent = gestureStarting ? '正在开启…请允许摄像头'
+      : (gestureFailed ? '点这里重试开启手势' : '点这里开启手势');
+  }
+  ['pointerdown', 'pointerup'].forEach(function (ev) {
+    gestureBtn.addEventListener(ev, function (e) { e.stopPropagation(); });
+  });
+  gestureBtn.addEventListener('click', function (e) {
+    /* FIRST, synchronously inside this very tap, before any UI update,
+       check or library load: ask for the camera. Anything awaited or
+       loaded in front of this call detaches the request from the tap
+       and mobile browsers / in-app webviews swallow it with no prompt. */
+    var camPromise;
+    try {
+      camPromise = navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    } catch (err) {
+      camPromise = Promise.reject(err);
+    }
+    e.stopPropagation();
+    startGesture(camPromise);
+  });
+
+  function stopGesture(msg, failed) {
+    gestureOn = false; gestureStarting = false;
+    gestureFailed = !!failed;
+    gestureAttempt++;   // any still-pending camera answer is now stale
+    if (gestureCamWatchdog) { clearTimeout(gestureCamWatchdog); gestureCamWatchdog = null; }
+    if (gestureWatchdog) { clearTimeout(gestureWatchdog); gestureWatchdog = null; }
+    if (camRaf) { cancelAnimationFrame(camRaf); camRaf = 0; }
+    if (camStream) {
+      camStream.getTracks().forEach(function (tr) { tr.stop(); });
+      camStream = null;
+    }
+    camVideo.srcObject = null; lastCamTime = -1;
+    camBusy = false; camSendAt = 0; sendFailures = 0;
+    gestureDot.classList.remove('on', 'searching', 'seen');
+    resetPinchDetector();
+    fistForming = false; extHistory = []; fistLatchedUntil = 0;
+    if (pinchHolding) { pinchHolding = false; closePhoto(); }
+    voteHistory = []; lastPalmCenter = null;
+    palmFilterX.reset();
+    updateGestureButton();   // always offer another tap: no failure is final
+    if (msg) { showGestureMsg(msg); setHint(HINT_NO_CAM, 9000); }
+  }
+
+  /* Own camera loop instead of MediaPipe's Camera util: that util pops
+     a modal dialog when the camera is refused (blocked in this frame,
+     and ugly anywhere) and gives no clean failure path. Here a refusal, a missing
+     library or a model that never answers all land in the same place —
+     touch controls with the reason shown, and the button stays for a retry. */
+  var camSendAt = 0;
+  function camLoop() {
+    camRaf = 0;
+    if (!gestureOn) return;
+    camRaf = requestAnimationFrame(camLoop);
+    if (camBusy) {
+      /* an inference that never settles must not freeze gesture control
+         for the rest of the session */
+      if (camSendAt && performance.now() - camSendAt > 6000)
+        stopGesture('手势识别没有响应，已切回触摸玩法。轻触按钮可以再试一次。', true);
+      return;
+    }
+    if (camVideo.readyState < 2 || !hands) return;
+    /* never spend an inference on the same camera frame twice: when the
+       model is faster than the camera, duplicates would add false votes
+       and delay the next real frame behind a stale one */
+    if (camVideo.currentTime === lastCamTime) return;
+    lastCamTime = camVideo.currentTime;
+    camBusy = true; camSendAt = performance.now();
+    hands.send({ image: camVideo }).then(function () {
+      camBusy = false; camSendAt = 0; sendFailures = 0;
+    }).catch(function () {
+      camBusy = false; camSendAt = 0;
+      if (++sendFailures > 30) stopGesture('手势识别中断了，已切回触摸玩法。轻触按钮可以再试一次。', true);
+    });
+  }
+
+  /* The Hands library starts downloading as soon as the envelope opens
+     (startTree), in parallel with the intro, so it never blocks the
+     envelope's first paint and is normally already here by the time the
+     viewer taps 轻触开启手势. Two CDNs are tried in turn; a failed or hung
+     load is reported with its reason and a later tap retries the download.
+     Crucially the camera is NOT requested after this download (that was
+     the old order: on a slow network the permission prompt arrived long
+     after the tap — or never — and mobile browsers / in-app webviews
+     simply swallow a getUserMedia call that is detached from the tap). */
+  var HANDS_BASES = [
+    'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/',
+    'https://unpkg.com/@mediapipe/hands@0.4.1675469240/'
+  ];
+  var handsBase = HANDS_BASES[0];
+  var handsLoadPromise = null;
+  function tryLoadHands(index) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = HANDS_BASES[index] + 'hands.js';
+      if (index === 0) {
+        script.integrity = 'sha384-oHwoZ9HyKv5ark5VOH+XWdbNfmhYtptAOBuV8plz6mAfXvTA6d8fULuYllWouEK2';
+        script.crossOrigin = 'anonymous';
+      }
+      script.async = true;
+      var timer = setTimeout(function () {
+        reject(new Error('hands load timeout'));
+      }, 12000);
+      script.onload = function () {
+        clearTimeout(timer);
+        if (typeof Hands !== 'undefined') { handsBase = HANDS_BASES[index]; resolve(); }
+        else reject(new Error('hands missing'));
+      };
+      script.onerror = function () {
+        clearTimeout(timer);
+        reject(new Error('hands load failed'));
+      };
+      document.head.appendChild(script);
+    }).catch(function (err) {
+      if (index + 1 < HANDS_BASES.length) return tryLoadHands(index + 1);
+      throw err;
+    });
+  }
+  function loadHandsLibrary() {
+    if (typeof Hands !== 'undefined') return Promise.resolve();
+    if (handsLoadPromise) return handsLoadPromise;
+    handsLoadPromise = tryLoadHands(0).catch(function (err) {
+      handsLoadPromise = null;   // a later tap may retry the download
+      throw err;
+    });
+    return handsLoadPromise;
+  }
+
+  /* Why the camera could not start, in plain words, WITH the raw error
+     name and the frame/policy facts appended — so a failure that shows
+     no prompt at all (outer frame withholding the camera, a previous
+     denial, an insecure context) is diagnosable from the screen. */
+  function cameraDiag() {
+    var parts = [];
+    try { if (window.self !== window.top) parts.push('页面在外层框架内'); }
+    catch (e) { parts.push('页面在外层框架内'); }
+    try {
+      var pp = document.permissionsPolicy || document.featurePolicy;
+      if (pp && pp.allowsFeature)
+        parts.push('摄像头策略:' + (pp.allowsFeature('camera') ? '允许' : '被外层拦截'));
+    } catch (e) {}
+    if (window.isSecureContext === false) parts.push('非安全上下文');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
+      parts.push('无mediaDevices接口');
+    return parts.join('，');
+  }
+  function cameraErrorText(err) {
+    var name = (err && err.name) || '未知错误';
+    var diag = cameraDiag();
+    var base;
+    if (name === 'NotAllowedError' || name === 'SecurityError')
+      base = '摄像头权限没有开启，所以浏览器没有弹窗或已拒绝。点按钮重试并在弹窗里点「允许」；如果根本没有弹窗，多半是外层页面拦截了摄像头，或这个浏览器之前拒绝过本站——换个浏览器打开链接，或在浏览器设置里允许本站使用摄像头。';
+    else if (name === 'NotFoundError' || name === 'OverconstrainedError')
+      base = '没有找到可用的前置摄像头，手势暂时开不了。';
+    else if (name === 'NotReadableError' || name === 'AbortError')
+      base = '摄像头正被其他应用占用。关掉占用它的应用后，点按钮重试。';
+    else if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia ||
+             window.isSecureContext === false)
+      base = '这个浏览器里无法调用摄像头，所以手势开不了。如果是在微信里打开的，请点右上角用浏览器打开链接，再点按钮开启手势。';
+    else
+      base = '摄像头没能开启。点按钮可以再试一次。';
+    return base + '（诊断：' + name + (diag ? '，' + diag : '') + '）';
+  }
+
+  /* camPromise was created synchronously inside the button tap (see the
+     click handler) — the permission prompt belongs to that tap. The
+     recogniser library loads alongside, never in front of it, and a
+     camera refusal is reported IMMEDIATELY instead of waiting for the
+     library download (waiting hid the reason for up to ~24s on a slow
+     network, which looked exactly like "nothing happened"). */
+  function startGesture(camPromise) {
+    var attempt = ++gestureAttempt;
+    gestureStarting = true; gestureFailed = false;
+    hideGestureMsg();
+    updateGestureButton();
+    gestureDot.classList.add('on');
+    setGestureUI('正在开启手势…', 'searching');
+    setHint('请在弹窗里允许使用摄像头', 0);
+    var libPromise = loadHandsLibrary();
+    libPromise.catch(function () {});   // judged below, only if camera grants
+    /* No answer at all — no prompt, no error — is its own failure mode
+       (request swallowed by the outer frame). Say so, with diagnostics,
+       and free the button for another tap instead of spinning forever.
+       But do NOT invalidate this attempt: the viewer may simply still
+       be reading the system prompt, and a late grant must still start
+       gestures. Only a fresh tap supersedes this attempt. */
+    if (gestureCamWatchdog) clearTimeout(gestureCamWatchdog);
+    gestureCamWatchdog = setTimeout(function () {
+      gestureCamWatchdog = null;
+      if (attempt !== gestureAttempt || !gestureStarting) return;
+      var diag = cameraDiag();
+      gestureStarting = false; gestureFailed = true;
+      gestureDot.classList.remove('on', 'searching', 'seen');
+      updateGestureButton();
+      showGestureMsg('如果刚才没有弹出摄像头权限提醒，多半是外层页面拦截了摄像头，或这个浏览器之前拒绝过本站。点按钮再试一次；还不行就换个浏览器打开链接，或在浏览器设置里允许本站使用摄像头。（诊断：请求超时无回应' +
+        (diag ? '，' + diag : '') + '）');
+      setHint(HINT_NO_CAM, 9000);
+    }, 10000);
+    camPromise.then(function (stream) {
+      if (gestureCamWatchdog) { clearTimeout(gestureCamWatchdog); gestureCamWatchdog = null; }
+      if (attempt !== gestureAttempt) {
+        stream.getTracks().forEach(function (tr) { tr.stop(); });
+        return;
+      }
+      gestureStarting = true; gestureFailed = false;   // incl. a late grant
+      hideGestureMsg();
+      updateGestureButton();
+      /* plain constraints got us the prompt; now ask (best-effort, ideal
+         only) for the smaller frame the recogniser prefers */
+      var vTrack = stream.getVideoTracks()[0];
+      if (vTrack && vTrack.applyConstraints) {
+        var applied = vTrack.applyConstraints({
+          width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 }
+        });
+        if (applied && applied.catch) applied.catch(function () {});
+      }
+      libPromise.then(function () {
+        if (attempt !== gestureAttempt) {
+          stream.getTracks().forEach(function (tr) { tr.stop(); });
+          return;
+        }
+        try {
+          hands = new Hands({
+            locateFile: function (file) { return handsBase + file; }
+          });
+          /* fuller landmark model only on a desktop that can clearly
+             afford it; phones and tablets use the lite model so inference
+             never steals frames from the particle tree */
+          var fullModel = !coarsePointer && window.innerWidth >= 1024 &&
+                          (navigator.hardwareConcurrency || 4) >= 8;
+          /* tracking confidence kept moderate: when thumb and index meet they
+             occlude each other, and a strict gate drops tracking exactly at
+             the pinch moment */
+          hands.setOptions({ maxNumHands: 1, modelComplexity: fullModel ? 1 : 0,
+                             minDetectionConfidence: 0.4, minTrackingConfidence: 0.35 });
+          hands.onResults(onHandResults);
+        } catch (err) {
+          stream.getTracks().forEach(function (tr) { tr.stop(); });
+          stopGesture('手势识别没能启动，已切回触摸玩法。点按钮可以再试一次。（诊断：' +
+            ((err && err.name) || '未知错误') + '）', true);
+          return;
+        }
+        camStream = stream;
+        stream.getVideoTracks().forEach(function (tr) {
+          tr.onended = function () {
+            /* camera taken away (another app, OS): back to touch,
+               and the button offers a fresh start */
+            if (gestureOn || gestureStarting)
+              stopGesture('摄像头已关闭。想用手势时，点按钮重新开启。', false);
+          };
+        });
+        camVideo.srcObject = stream;
+        var played = camVideo.play();
+        if (played && played.catch) played.catch(function () {});
+        gestureOn = true; gestureStarting = false; gestureFailed = false;
+        updateGestureButton();
+        adaptAt = Math.max(adaptAt, performance.now() + 3000);
+        setGestureUI('正在加载手势识别…', 'searching');
+        setHint(HINT_GESTURE, 9000);
+        /* if the model files never load, no result ever arrives:
+           fall back to touch (with the reason) instead of spinning forever */
+        gestureWatchdog = setTimeout(function () {
+          stopGesture('手势识别加载太久，已切回触摸玩法。检查网络后点按钮重试。', true);
+        }, 20000);
+        camLoop();
+      }, function (libErr) {
+        stream.getTracks().forEach(function (tr) { tr.stop(); });
+        if (attempt === gestureAttempt)
+          stopGesture('摄像头已允许，但手势识别没能加载下来（多半是网络问题）。点按钮可以重试。（诊断：' +
+            ((libErr && libErr.message) || '识别库加载失败') + '）', true);
+      });
+    }, function (err) {
+      if (gestureCamWatchdog) { clearTimeout(gestureCamWatchdog); gestureCamWatchdog = null; }
+      if (attempt !== gestureAttempt) return;
+      stopGesture(cameraErrorText(err), true);
+    });
+  }
+
+  /* Backgrounding the page pauses the camera and both loops cleanly;
+     returning resumes gestures if the stream survived, or falls back
+     to touch (tap to restart) if the OS took the camera away. The
+     frame clock is reset so the hidden interval never reads as jank. */
+  document.addEventListener('visibilitychange', function () {
+    lastFrame = performance.now();
+    if (document.hidden) {
+      emaDt = Math.min(emaDt, 16);
+      if (camRaf) { cancelAnimationFrame(camRaf); camRaf = 0; }
+      if (camStream) camStream.getTracks().forEach(function (tr) {
+        tr.enabled = false;
+      });
+    } else if (gestureOn) {
+      if (!camStream || !camStream.active) {
+        stopGesture('摄像头已关闭。想用手势时，轻触按钮重新开启。', false);
+        return;
+      }
+      camStream.getTracks().forEach(function (tr) { tr.enabled = true; });
+      var played = camVideo.play();
+      if (played && played.catch) played.catch(function () {});
+      lastCamTime = -1;
+      if (!camRaf) camLoop();
+    }
+  });
+
+  /* ================================================================
+     Opening cover: the envelope is the whole first screen. The tree
+     clock, render loop, intro sequence and camera all wait behind it;
+     tapping flips the flap open, the letter slides out, the cover
+     fades, and only then does the original intro begin from zero.
+     ================================================================ */
+  var cover = document.getElementById('cover');
+  var coverOpened = false, treeStarted = false;
+  function startTree() {
+    if (treeStarted) return;
+    treeStarted = true;
+    startAt = performance.now(); timeOffset = 0; lastFrame = performance.now();
+    document.body.classList.remove('cover-on');
+    requestAnimationFrame(frame);
+    playSequence();
+    /* fetch the recogniser during the intro so the later tap only has to
+       ask for the camera; a failure here is silent — the tap retries */
+    loadHandsLibrary().catch(function () {});
+  }
+  function openCover() {
+    if (coverOpened) return;
+    coverOpened = true;
+    cover.classList.add('opening');
+    cover.setAttribute('aria-hidden', 'true');
+    cover.removeAttribute('tabindex');
+    setTimeout(function () {
+      cover.classList.add('leaving');
+      startTree();
+    }, reduced ? 80 : 1700);
+    setTimeout(function () {
+      if (cover.parentNode) cover.parentNode.removeChild(cover);
+    }, reduced ? 420 : 2750);
+  }
+  cover.addEventListener('click', openCover);
+  cover.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCover(); }
+  });
+
+
+  /* ================================================================
+     Password gate: four digits on a quiet numeric pad, in the same
+     snowy green night as the envelope. The right code fades the gate
+     away to reveal the envelope; a wrong one shakes gently and stays.
+     The tree clock and camera still wait behind the envelope.
+     ================================================================ */
+  var gate = document.getElementById('passGate');
+  var gateHint = document.getElementById('gateHint');
+  var gateDots = gate.querySelectorAll('.gate-dots i');
+  var gateEntered = '', gateBusy = false, gateDone = false;
+  function gateRender() {
+    for (var i = 0; i < gateDots.length; i++) {
+      gateDots[i].classList.toggle('on', i < gateEntered.length);
+    }
+  }
+  function gateCheck() {
+    var x = 0;
+    for (var i = 0; i < gateEntered.length; i++) {
+      x = x * 31 + gateEntered.charCodeAt(i);
+    }
+    if (x === 1484363) {
+      gateDone = true;
+      gateHint.textContent = '';
+      gate.classList.add('leaving');
+      cover.setAttribute('tabindex', '0');
+      setTimeout(function () {
+        if (gate.parentNode) gate.parentNode.removeChild(gate);
+        if (cover.focus) cover.focus({ preventScroll: true });
+      }, reduced ? 200 : 900);
+    } else {
+      gate.classList.add('error');
+      gateHint.textContent = '密码不对，再试一次';
+      setTimeout(function () {
+        gateEntered = ''; gateRender();
+        gate.classList.remove('error');
+        gateBusy = false;
+      }, reduced ? 250 : 720);
+    }
+  }
+  function gatePress(k) {
+    if (gateDone || gateBusy) return;
+    if (k === 'del') {
+      gateEntered = gateEntered.slice(0, -1);
+      gateHint.textContent = '';
+      gateRender();
+      return;
+    }
+    if (gateEntered.length >= 4) return;
+    gateEntered += k;
+    gateHint.textContent = '';
+    gateRender();
+    if (gateEntered.length === 4) {
+      gateBusy = true;
+      setTimeout(gateCheck, reduced ? 60 : 260);
+    }
+  }
+  var gateKeys = gate.querySelectorAll('.gate-key[data-k]');
+  for (var gk = 0; gk < gateKeys.length; gk++) {
+    (function (btn) {
+      btn.addEventListener('click', function () { gatePress(btn.getAttribute('data-k')); });
+    })(gateKeys[gk]);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (gateDone || !gate.parentNode) return;
+    if (e.key >= '0' && e.key <= '9' && e.key.length === 1) {
+      var btn = gate.querySelector('.gate-key[data-k="' + e.key + '"]');
+      if (btn) { btn.classList.add('pressed'); setTimeout(function () { btn.classList.remove('pressed'); }, 160); }
+      gatePress(e.key);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      gatePress('del');
+    }
+  });
+
+  layout();
+})();
+</script>
+</body>
+</html>
