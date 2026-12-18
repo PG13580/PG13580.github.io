@@ -261,6 +261,7 @@
   .theme-dot[data-theme="pink"] { background:radial-gradient(circle at 35% 32%,#fff,#ffb1d3 55%,#f45d9e); box-shadow:0 0 8px rgba(255,150,200,.55); }
   .theme-dot[data-theme="gold"] { background:radial-gradient(circle at 35% 32%,#fffbe8,#ffd970 55%,#d98a1f); box-shadow:0 0 8px rgba(255,200,80,.55); }
   .theme-dot[data-theme="blue"] { background:radial-gradient(circle at 35% 32%,#fff,#8fc0ff 55%,#3a6fd8); box-shadow:0 0 8px rgba(110,170,255,.6); }
+  .theme-dot[data-theme="aurora"] { background:conic-gradient(from 210deg,#7b4dff,#e04fd8 30%,#37d5e8 58%,#2fe0a6 80%,#7b4dff); box-shadow:0 0 9px rgba(90,200,255,.65),0 0 14px rgba(190,80,255,.35); }
   .theme-dot.active { opacity:1; transform:scale(1.22); border-color:#fff;
     box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 13px rgba(255,255,255,.55); }
   .theme-dot:focus-visible { outline:1.5px solid rgba(255,255,255,.9); outline-offset:2px; }
@@ -272,16 +273,63 @@
     radial-gradient(ellipse 72% 36% at 50% 22%, rgba(47,224,166,.13), transparent 66%),
     radial-gradient(ellipse 130% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.6) 100%),
     linear-gradient(#010614, #031636 52%, #061a3d); }
+  /* aurora ice-blue, recomposed for portrait phones (the reference
+     video is landscape; its proportions are NOT copied): the tree is
+     the subject at ~57% of screen height and ~70% of screen width,
+     tip near 14%, base near 71%. Sky 0-70%, lake 70-80% holding the
+     reflection, ground 80-100% under the letter. No mountains. */
+  body[data-theme="aurora"] #stage { background:
+    radial-gradient(ellipse 130% 90% at 50% 45%, transparent 58%, rgba(0,0,0,.5) 100%),
+    linear-gradient(#040824 0%, #081233 30%, #0b1533 52%, #0b1533 70%, #050b1e 70%, #050b1e 80%, #1f160d 80%, #171008 100%); }
+  #auroraScene { position:absolute; inset:0; z-index:0; pointer-events:none;
+    opacity:0; visibility:hidden; overflow:hidden;
+    transition:opacity 1.8s ease, visibility 0s 1.8s; }
+  body[data-theme="aurora"] #auroraScene { opacity:1; visibility:visible;
+    transition:opacity 1.8s ease; }
+  /* colour-cycling curtains + wave band, drawn at low resolution and
+     softened so the rays read as translucent veils, not stripes */
+  #auroraSky { position:absolute; left:0; top:0; width:100%; height:72%;
+    filter:blur(3px) saturate(1.18); transform:scale(1.05); transform-origin:50% 0; }
+  /* frozen lake band 70-80%: near black, faint horizontal ripples,
+     aurora colours pooling under the tree base */
+  #auroraScene .lake { position:absolute; left:0; right:0; top:70%; height:10%;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 3px, rgba(150,210,255,.05) 4px, transparent 6px),
+      repeating-linear-gradient(180deg, transparent 0 11px, rgba(190,160,255,.045) 12px, transparent 15px),
+      radial-gradient(ellipse 40% 95% at 50% 30%, rgba(140,110,255,.30), transparent 72%),
+      radial-gradient(ellipse 24% 80% at 50% 16%, rgba(120,225,240,.17), transparent 70%),
+      radial-gradient(ellipse 13% 70% at 50% 8%, rgba(255,215,170,.10), transparent 70%),
+      linear-gradient(180deg, #0a1432 0%, #050b1e 55%, #04081a 100%); }
+  #auroraScene .lake::after { content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(180deg, transparent 0 9px, rgba(190,160,255,.06) 10px, transparent 13px);
+    animation:lakeShimmer 9s linear infinite; }
+  @keyframes lakeShimmer { from { background-position:0 0; } to { background-position:0 44px; } }
+  /* ground 80-100%: dark brown-black, purple nebula glow low corners;
+     gold-white stardust itself is WebGL ground dust, denser centrally */
+  #auroraScene .ground { position:absolute; left:0; right:0; top:80%; height:20%;
+    background:
+      radial-gradient(ellipse 42% 58% at 2% 98%, rgba(110,58,205,.30), transparent 70%),
+      radial-gradient(ellipse 42% 58% at 98% 98%, rgba(110,58,205,.30), transparent 70%),
+      radial-gradient(ellipse 34% 40% at 50% 4%, rgba(160,120,255,.16), transparent 72%),
+      radial-gradient(ellipse 60% 30% at 50% 0%, rgba(90,200,230,.07), transparent 72%),
+      linear-gradient(180deg, #241a10 0%, #1f160d 34%, #150e07 100%); }
+  @media (prefers-reduced-motion: reduce) {
+    #auroraScene .lake::after { animation:none; } }
   body[data-theme="gold"] #merry { background:linear-gradient(112deg,#fff 12%,#ffe9b0 52%,#ffb52e 96%);
     -webkit-background-clip:text; background-clip:text; }
   body[data-theme="blue"] #merry { background:linear-gradient(112deg,#fff 12%,#bcd9ff 52%,#6a99de 96%);
     -webkit-background-clip:text; background-clip:text; }
+  body[data-theme="aurora"] #merry { background:linear-gradient(112deg,#fff 8%,#a8ecff 38%,#c99aff 68%,#5fe8c8 98%);
+    -webkit-background-clip:text; background-clip:text; }
   body[data-theme="gold"] #letter { color:#fff6e0; text-shadow:0 0 13px rgba(255,190,80,.45),0 1px 10px rgba(0,0,0,.85),0 0 26px rgba(0,0,0,.55); }
   body[data-theme="blue"] #letter { color:#eef5ff; text-shadow:0 0 13px rgba(110,170,255,.5),0 1px 10px rgba(0,0,0,.85),0 0 26px rgba(0,0,0,.55); }
+  body[data-theme="aurora"] #letter { color:#eef8ff; text-shadow:0 0 13px rgba(90,200,255,.55),0 0 26px rgba(160,90,255,.35),0 1px 10px rgba(0,0,0,.9),0 0 26px rgba(0,0,0,.6); }
   body[data-theme="gold"] #hint, body[data-theme="gold"] #gLabel { color:rgba(255,232,190,.68); }
   body[data-theme="blue"] #hint, body[data-theme="blue"] #gLabel { color:rgba(205,228,255,.7); }
+  body[data-theme="aurora"] #hint, body[data-theme="aurora"] #gLabel { color:rgba(205,240,255,.72); }
   body[data-theme="gold"] #gDot { background:radial-gradient(circle at 38% 35%,#fff,#ffd970 58%,#d98a1f); box-shadow:0 0 10px rgba(255,200,80,.9),0 0 22px rgba(255,180,60,.45); }
   body[data-theme="blue"] #gDot { background:radial-gradient(circle at 38% 35%,#fff,#8fc0ff 58%,#3a6fd8); box-shadow:0 0 10px rgba(110,170,255,.9),0 0 22px rgba(80,140,255,.45); }
+  body[data-theme="aurora"] #gDot { background:radial-gradient(circle at 38% 35%,#fff,#7fe8ff 45%,#9a6bff 80%); box-shadow:0 0 10px rgba(90,210,255,.9),0 0 22px rgba(160,90,255,.5); }
   @media (min-width: 760px) { #photoControls { right: 5vw; } }
 
   /* ---------- photo cards the viewer adds, hung on the tree ---------- */
@@ -383,12 +431,16 @@
   body[data-theme="gold"] #letter [data-part="1"],
   body[data-theme="gold"] #letter [data-part="3"],
   body[data-theme="blue"] #letter [data-part="1"],
-  body[data-theme="blue"] #letter [data-part="2"] { display: none; }
+  body[data-theme="blue"] #letter [data-part="2"],
+  body[data-theme="aurora"] #letter [data-part="1"],
+  body[data-theme="aurora"] #letter [data-part="2"] { display: none; }
   body[data-theme="gold"] #letter [data-part="2"],
-  body[data-theme="blue"] #letter [data-part="3"] { display: block; }
+  body[data-theme="blue"] #letter [data-part="3"],
+  body[data-theme="aurora"] #letter [data-part="3"] { display: block; }
   body[data-theme="pink"] #letter [data-part="1"],
   body[data-theme="gold"] #letter [data-part="2"],
-  body[data-theme="blue"] #letter [data-part="3"] { animation: letterPartIn 1.1s ease both; }
+  body[data-theme="blue"] #letter [data-part="3"],
+  body[data-theme="aurora"] #letter [data-part="3"] { animation: letterPartIn 1.1s ease both; }
   @keyframes letterPartIn {
     from { opacity: 0; transform: translateY(5px); }
     to { opacity: 1; transform: none; }
@@ -476,6 +528,10 @@
   }
   body[data-theme="gold"] #gestureBtn { color: #fff6e0; border-color: rgba(255,232,190,.55); }
   body[data-theme="blue"] #gestureBtn { color: #eef5ff; border-color: rgba(205,228,255,.55); }
+  body[data-theme="aurora"] #gestureBtn { color: #eef8ff; border-color: rgba(160,230,255,.55);
+    bottom: calc(116px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  body[data-theme="aurora"] #gestureMsg {
+    bottom: calc(172px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
 
   /* failure reason, readable, with the touch way to play underneath it */
   #gestureMsg {
@@ -938,6 +994,11 @@
 </head>
 <body class="cover-on">
 <div id="stage">
+  <div id="auroraScene" aria-hidden="true">
+    <canvas id="auroraSky"></canvas>
+    <div class="lake"></div>
+    <div class="ground"></div>
+  </div>
   <canvas id="scene"></canvas>
 
   <div id="codePanel" aria-hidden="true">
@@ -959,6 +1020,7 @@
       <button class="theme-dot active" type="button" data-theme="pink" aria-label="粉白圣诞树" title="粉白"></button>
       <button class="theme-dot" type="button" data-theme="gold" aria-label="金色圣诞树" title="金色"></button>
       <button class="theme-dot" type="button" data-theme="blue" aria-label="蓝色圣诞树" title="蓝色"></button>
+      <button class="theme-dot" type="button" data-theme="aurora" aria-label="极光冰蓝圣诞树" title="极光冰蓝"></button>
     </div>
     <button id="clearPhotos" type="button" aria-label="清空全部照片">清空</button>
     <button id="addPhoto" type="button" aria-label="添加照片，可多选；长按可清空全部照片">
@@ -1265,7 +1327,7 @@
      kinds 9 gold star · 10 gold ornament · 11 blue orb · 12 blue star/burst
      (gated by uTheme in the shader, invisible in other themes) */
   function starPoint(cx, cy, rad) {
-    var k = (Math.random() * 10) | 0, a1 = -Math.PI / 2 + k * Math.PI / 5,
+    var k = (Math.random() * 10) | 0, a1 = Math.PI / 2 + k * Math.PI / 5,
         a2 = a1 + Math.PI / 5;
     var r1 = (k % 2 === 0) ? rad : rad * 0.46, r2 = ((k + 1) % 2 === 0) ? rad : rad * 0.46;
     var u = Math.random(), sc = Math.sqrt(Math.random());
@@ -1352,6 +1414,217 @@
         Math.random() > 0.45 ? [0.16, 0.85, 0.62] : [0.2, 0.55, 0.95]);
   }
 
+  /* --- aurora ice-blue scene particles (theme 3 only) ---
+     kinds 16 curtain ray glints · 17 sky stars · 18 reflection ripple
+     disc · 19 ornaments · 20 snowflake bubbles · 21 large halo balls
+     · 22 gold orbit rings · 23 reflection light column. The tree
+     itself reuses canopy/ribbon/sparkle/ground/snow, thinned to a
+     hollow spiral skeleton and recoloured in the shader. On an open
+     palm every one of these kinds joins the full-screen star river
+     exactly like the first three trees (and a fist flies them all
+     straight back); ornaments and bubbles store their centre in the
+     scatter slot so the shader can squash the tree to its narrow
+     frame width without squashing the glyph, and derive their river
+     position from a per-grain hash of aPos instead. */
+  function addC(x, y, z, kind, seed, size, alpha, col, cx, cy, cz) {
+    pts.push([x, y, z, cx, cy, cz, kind, seed, size, alpha, col[0], col[1], col[2]]);
+  }
+  /* fine vertical ray glints inside the curtain drapes (the drapes
+     themselves are painted on the background canvas): x is a frame
+     fraction, y a frame-height fraction, top 45% only */
+  var DRAPES = [[0.05, 0.13, 0.42], [0.18, 0.12, 0.50], [0.32, 0.14, 0.40],
+                [0.46, 0.12, 0.47], [0.60, 0.14, 0.39], [0.74, 0.12, 0.49],
+                [0.88, 0.13, 0.43]];
+  var curtainCount = Math.round(2400 * quality);
+  for (var cu2 = 0; cu2 < curtainCount; cu2++) {
+    var dr = DRAPES[(Math.random() * DRAPES.length) | 0];
+    var du2 = Math.random();
+    var lobeY = dr[2] - Math.pow(Math.abs(du2 - 0.5) * 2, 2) * 0.07;
+    add(dr[0] + (du2 - 0.5) * dr[1], lobeY * Math.pow(Math.random(), 0.55), -0.3,
+        16, Math.random(), rand(1.6, 4.6), rand(0.10, 0.30), [0.6, 0.5, 1]);
+  }
+  /* sky stars: sparse up in the aurora, denser in the deep navy below
+     it, down to the 62% horizon */
+  var skyStarCount = Math.round(2400 * quality);
+  for (var ss = 0; ss < skyStarCount; ss++) {
+    var sy = Math.random() < 0.3 ? Math.random() * 0.44 : 0.42 + Math.random() * 0.26;
+    add(rand(-0.5, 0.5), sy, -0.3, 17, Math.random(),
+        1.1 + Math.pow(Math.random(), 3) * 2.2, rand(0.30, 0.90), [0.92, 0.97, 1]);
+  }
+  /* reflection is NOT a mirror tree: a purple-white ripple disc under
+     the base (30% wide, 7% tall, three concentric rings) and below it
+     a narrowing vertical light column (18% wide) holding vertically
+     stretched ornament reflections that fade with depth.
+     Disc coords: x frame fraction, y frame-height fraction below base. */
+  var discCount = Math.round(9000 * quality);
+  for (var rf = 0; rf < discCount; rf++) {
+    var dAng = Math.random() * TAU, dRad, dSeed;
+    if (rf % 10 < 6) {                       // three concentric rings
+      var ringIdx = rf % 3;
+      dRad = [0.34, 0.66, 1.0][ringIdx] + gauss() * 0.035;
+      dSeed = 0.55 + ringIdx * 0.15 + Math.random() * 0.1;
+    } else {                                 // ripple dust between rings
+      dRad = Math.sqrt(Math.random());
+      dSeed = Math.random() * 0.5;
+    }
+    add(Math.cos(dAng) * dRad * 0.30, 0.038 + Math.sin(dAng) * dRad * 0.030, 0,
+        18, dSeed, 1.6 + Math.pow(Math.random(), 3) * 3.0, rand(0.20, 0.58),
+        Math.random() > 0.45 ? [0.82, 0.72, 1] : [0.94, 0.97, 1]);
+  }
+  var colCount = Math.round(10000 * quality);
+  var REFL_COLS = [[1, 0.62, 0.85], [1, 0.85, 0.54], [0.5, 0.94, 1], [0.95, 0.98, 1], [0.78, 0.62, 1]];
+  for (var cf = 0; cf < colCount; cf++) {
+    var cDepth = Math.pow(Math.random(), 0.85);          // 0 top .. 1 bottom
+    var cHalf = 0.155 * (1 - cDepth * 0.55);             // 31% wide, narrowing
+    var cX;
+    if (cf % 10 < 4) {                                   // stretched ornament streaks
+      var streakX = (Math.floor(Math.random() * 7) / 3 - 1) * 0.11;
+      cX = streakX * (1 - cDepth * 0.5) + gauss() * 0.006;
+    } else cX = gauss() * cHalf * 0.72;
+    add(cX, 0.045 + cDepth * 0.115, 0, 23, cDepth,
+        1.9 + Math.pow(Math.random(), 3) * 3.4,
+        rand(0.16, 0.46) * (1 - cDepth * 0.80),
+        REFL_COLS[(Math.random() * REFL_COLS.length) | 0]);
+  }
+  /* ornaments 10-20px: six-arm snowflake, crescent moon, diamond
+     teardrop, concentric target rings, round bright dot */
+  var ORN_COLS = [[0.85, 0.96, 1], [1, 0.85, 0.54], [1, 0.62, 0.85],
+                  [1, 0.9, 0.66], [0.5, 0.94, 1]];
+  for (var oc2 = 0; oc2 < 54; oc2++) {
+    var oLvl = 0.06 + 0.88 * Math.pow(Math.random(), 0.75), oAng2 = Math.random() * TAU;
+    var oRad = R * 0.94 * (1 - oLvl) * rand(0.9, 1.02) + 0.008;
+    var ox2 = Math.cos(oAng2) * oRad, oz2 = Math.sin(oAng2) * oRad, oy2 = oLvl * 0.97;
+    var tx = -Math.sin(oAng2), tz = Math.cos(oAng2);          // tangent
+    var nx = Math.cos(oAng2), nz = Math.sin(oAng2);           // outward
+    var shape = oc2 % 5, oCol2 = ORN_COLS[shape];
+    if (shape === 4 && oc2 % 10 === 9) oCol2 = [1, 0.66, 0.42];
+    var oSeed = Math.random(), oR2 = rand(0.019, 0.032);
+    var oPts = Math.round(150 * quality);
+    for (var op2 = 0; op2 < oPts; op2++) {
+      var dx2 = 0, dy2 = 0;
+      if (shape === 0) {                                       // six-arm snowflake + branchlets
+        if (Math.random() < 0.07) { dx2 = gauss() * oR2 * 0.12; dy2 = gauss() * oR2 * 0.12; }
+        else {
+          var arm = (Math.random() * 6) | 0, along = Math.pow(Math.random(), 0.72);
+          var aa = arm * Math.PI / 3 + 0.3;
+          dx2 = Math.cos(aa) * along * oR2 * 1.3; dy2 = Math.sin(aa) * along * oR2 * 1.3;
+          if (Math.random() < 0.44) {                          // branchlet off the arm, two radii
+            var bAt = Math.random() < 0.5 ? 0.52 : 0.78;
+            var ba3 = aa + (Math.random() < 0.5 ? 0.78 : -0.78);
+            var bl = rand(0.10, 0.26) * oR2 * 1.3 * (1.15 - bAt * 0.5);
+            dx2 = Math.cos(aa) * bAt * oR2 * 1.3 + Math.cos(ba3) * bl;
+            dy2 = Math.sin(aa) * bAt * oR2 * 1.3 + Math.sin(ba3) * bl;
+          }
+        }
+      } else if (shape === 1) {                                // crescent moon
+        var ma = rand(-1.25, 1.25), mr = oR2 * 1.18 * (0.92 + 0.08 * Math.random());
+        dx2 = Math.sin(ma) * mr - oR2 * 0.38; dy2 = Math.cos(ma) * mr * 1.12;
+      } else if (shape === 2) {                                // diamond teardrop, point up
+        var dv = rand(-1, 1), du3 = rand(-1, 1);
+        var wid = Math.sqrt(Math.max(0, 1 - dv * dv)) * (0.45 + 0.55 * (1 - dv) / 2);
+        if (Math.random() < 0.55) du3 = (du3 < 0 ? -1 : 1) * wid * rand(0.80, 1.0);   // faceted outline
+        else if (Math.abs(du3) > wid) du3 *= wid;
+        dx2 = du3 * oR2 * 0.78; dy2 = dv * oR2 * 1.35;
+      } else if (shape === 3) {                                // concentric target rings + core
+        if (Math.random() < 0.16) { dx2 = gauss() * oR2 * 0.14; dy2 = gauss() * oR2 * 0.14; }
+        else {
+          var ta2 = Math.random() * TAU;
+          var tr2 = oR2 * [0.38, 0.68, 1.0][(Math.random() * 3) | 0] * rand(0.96, 1.04);
+          dx2 = Math.cos(ta2) * tr2; dy2 = Math.sin(ta2) * tr2;
+        }
+      } else if (Math.random() < 0.42) {                       // ringed dot: thin ring
+        var ra2 = Math.random() * TAU;
+        dx2 = Math.cos(ra2) * oR2 * 0.82; dy2 = Math.sin(ra2) * oR2 * 0.82;
+      } else {                                                 // round bright core
+        var th2 = Math.random() * TAU, ph2 = Math.acos(rand(-1, 1)),
+            rr5 = oR2 * 0.55 * Math.cbrt(Math.random());
+        dx2 = rr5 * Math.sin(ph2) * Math.cos(th2); dy2 = rr5 * Math.cos(ph2);
+      }
+      addC(ox2 + tx * dx2 + nx * 0.012, oy2 + dy2, oz2 + tz * dx2 + nz * 0.012,
+           19, oSeed, 1.7 + Math.random() * 2.0, 0.42 + Math.random() * 0.42, oCol2,
+           ox2, oy2, oz2);
+    }
+    for (var oh = 0; oh < 2; oh++)                             // soft halo
+      addC(ox2 + nx * 0.02, oy2, oz2 + nz * 0.02, 19, oSeed, rand(18, 30),
+           rand(0.030, 0.060), oCol2, ox2, oy2, oz2);
+  }
+  /* airborne snowflake bubbles: a thin bubble ring with a six-arm
+     flake inside, drifting in the air around the tree */
+  for (var bb2 = 0; bb2 < 36; bb2++) {
+    var bubX = Math.random() < 0.74 ? (Math.random() < 0.5 ? -1 : 1) * rand(0.23, 0.46)
+                                    : rand(-0.2, 0.2);
+    var bubY = rand(0.07, 0.66), bubR = rand(0.018, 0.036);
+    var bubSeed = Math.random();
+    var bubCol = Math.random() > 0.3 ? [0.82, 0.94, 1] : [1, 0.8, 0.92];
+    var bubPts = Math.round(84 * quality);
+    for (var bp3 = 0; bp3 < bubPts; bp3++) {
+      var bdx, bdy;
+      if (bp3 % 5 < 2) {                                      // bubble ring
+        var ba4 = Math.random() * TAU;
+        bdx = Math.cos(ba4) * bubR; bdy = Math.sin(ba4) * bubR;
+      } else {                                                 // flake inside
+        var bArm = (Math.random() * 6) | 0, bAlong = Math.pow(Math.random(), 0.75);
+        var ba5 = bArm * Math.PI / 3 + 0.5;
+        bdx = Math.cos(ba5) * bAlong * bubR * 0.72;
+        bdy = Math.sin(ba5) * bAlong * bubR * 0.72;
+      }
+      addC(bubX + bdx, bubY + bdy, 0, 20, bubSeed,
+           1.6 + Math.random() * 1.8, rand(0.30, 0.75), bubCol, bubX, bubY, 0);
+    }
+  }
+  /* large blurred halo balls in pink / gold / cyan, hugging the tree
+     surface and slowly drifting / swapping places (shader) */
+  var HALO_COLS = [[1, 0.55, 0.8], [1, 0.82, 0.45], [0.45, 0.92, 1]];
+  for (var hb = 0; hb < 36; hb++) {
+    var hLvl = 0.1 + 0.82 * Math.random(), hAng = Math.random() * TAU;
+    var hRad = R * 0.92 * (1 - hLvl) + 0.01;
+    add(Math.cos(hAng) * hRad, hLvl * 0.97, Math.sin(hAng) * hRad, 21,
+        Math.random(), rand(52, 128), rand(0.032, 0.070), HALO_COLS[hb % 3]);
+  }
+  /* two thin gold orbit rings outside the tree */
+  var ringCount = Math.round(2200 * quality);
+  for (var rg = 0; rg < ringCount; rg++) {
+    var rIdx = rg % 2, rAng = Math.random() * TAU;
+    add(rAng, rIdx, 0, 22, Math.random(), 1.7 + Math.random() * 1.6,
+        rand(0.34, 0.68), [1, 0.85, 0.54]);
+  }
+
+  /* aurora top star: a small, crisp five-point star — half the grains
+     sit exactly on the perimeter (tiny jitter only) so the five
+     points read cleanly, the rest fill the body with a soft centre, all
+     small and dim enough that additive stacking stays a soft gold-
+     white glow instead of blowing out to a rough white blob */
+  var aurStarCount = Math.round(950 * quality);
+  for (var ast = 0; ast < aurStarCount; ast++) {
+    var onEdge = Math.random() < 0.50;
+    var ak = (Math.random() * 10) | 0, aa1 = Math.PI / 2 + ak * Math.PI / 5,
+        aa2 = aa1 + Math.PI / 5;
+    var ar1 = (ak % 2 === 0) ? 0.041 : 0.041 * 0.46,
+        ar2 = ((ak + 1) % 2 === 0) ? 0.041 : 0.041 * 0.46, au3 = Math.random();
+    var ex = Math.cos(aa1) * ar1 * (1 - au3) + Math.cos(aa2) * ar2 * au3,
+        ey = Math.sin(aa1) * ar1 * (1 - au3) + Math.sin(aa2) * ar2 * au3;
+    /* edge grains stay on the outline; fill grains scale toward the
+       centre, clustered near the rim so the body glows without
+       swallowing the silhouette */
+    var fill = onEdge ? 1 : 1 - Math.pow(Math.random(), 1.4) * 0.90;
+    add(ex * fill + gauss() * 0.0007, 1.10 + ey * fill + gauss() * 0.0007,
+        gauss() * 0.002, 24, Math.random(),
+        onEdge ? 1.5 + Math.random() * 1.1 : 1.3 + Math.random() * 1.0,
+        onEdge ? 0.42 + Math.random() * 0.28 : 0.30 + Math.random() * 0.25,
+        Math.random() > 0.4 ? [1, 0.84, 0.50] : [1, 0.94, 0.80]);
+  }
+  for (var ah2 = 0; ah2 < 14; ah2++)              // faint halo, well under the star itself
+    add(gauss() * 0.006, 1.10 + gauss() * 0.006, 0, 24, Math.random(),
+        rand(30, 58), rand(0.022, 0.045), [1, 0.87, 0.58]);
+  /* stardust shed by the descending glow front: each grain stores its
+     level in p.y, its angle in p.x and a radial factor in p.z; the
+     shader spawns it as the front passes and lets it drift down */
+  var dustCount = Math.round(2400 * quality);
+  for (var sd = 0; sd < dustCount; sd++)
+    add(Math.random() * TAU, 0.03 + Math.random() * 0.95, rand(0.95, 1.18), 25,
+        Math.random(), 1.8 + Math.pow(Math.random(), 3) * 3.2,
+        rand(0.5, 1.0), [0.9, 0.95, 1]);
+
   /* Group particles by kind (shuffled within each kind, so an adaptive
      draw-fraction stays uniform) and remember each kind's range: the
      render loop then skips whole invisible groups — the 27k blue bands
@@ -1383,7 +1656,7 @@
     'attribute vec3 aPos; attribute vec3 aScatter; attribute vec4 aInfo; attribute vec3 aColor;',
     'uniform float uTime, uMorph, uRot, uTreeH, uSizeScale, uView, uTheme, uFormT;',
     'uniform vec2 uCenter, uRes, uHead;',
-    'varying vec3 vColor; varying float vAlpha; varying float vKind;',
+    'varying vec3 vColor; varying float vAlpha; varying float vKind; varying float vBloom;',
     'void main(){',
     '  float kind=aInfo.x, seed=aInfo.y, size=aInfo.z, alpha=aInfo.w, t=uTime;',
     '  vec3 p=aPos; vec2 px; float depthScale=1.0;',
@@ -1392,8 +1665,16 @@
     '  float me=meRaw*meRaw*(3.0-2.0*meRaw);',
     '  float meAll=uMorph*uMorph*(3.0-2.0*uMorph);',
     '  vec2 galPx=uRes*vec2(0.5,0.44)+vec2(aScatter.x*uRes.x*0.54+sin(uRot*0.6+aScatter.z*1.7)*uTreeH*0.035*(0.4+abs(aScatter.z)), aScatter.y*uRes.y*0.52);',
+    /* river target for kinds whose scatter slot holds a centre, not a
+       river position (aurora ornaments / bubbles): a per-grain hash of
+       aPos, centre-weighted like scatterPos(), so every grain flies to
+       its own place in the full-screen star river and back */
+    '  vec3 galSeed=vec3(fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453),fract(sin(dot(p,vec3(26.651,41.317,19.913)))*28001.8384),fract(sin(dot(p,vec3(53.123,17.771,63.357)))*12543.123));',
+    '  vec2 galXY=galSeed.xy*2.0-1.0; galXY=mix(galXY,galXY*abs(galXY),0.45);',
+    '  vec2 galPx2=uRes*vec2(0.5,0.44)+vec2(galXY.x*uRes.x*0.54+sin(uRot*0.6+(galSeed.z*2.0-1.0)*1.7)*uTreeH*0.035*(0.4+abs(galSeed.z*2.0-1.0)), galXY.y*uRes.y*0.52);',
+    '  vec2 galDrift=vec2(sin(t*0.32+seed*83.0),cos(t*0.27+seed*61.0))*uTreeH*0.008;',
     '  float theme=uTheme, formT=uFormT, veil=0.0, curtainMix=0.0;',
-    '  float formDur=theme<0.5?0.0:(theme<1.5?3.6:7.8);',   // pink never "forms": its particles simply gather (morph), as before the three colours
+    '  float formDur=theme<0.5?0.0:(theme<1.5?3.6:(theme<2.5?7.8:9.6));',   // pink never "forms": its particles simply gather (morph), as before the three colours
     '  float forming=formT<formDur?1.0:0.0;',
     '  float lt=t;',   // intro clock: runs once on first load, never again
     '  float goldRaw=clamp((formT-0.35)/2.55,0.0,1.0);',
@@ -1414,17 +1695,60 @@
     '  float emberLvl=mix(0.02,0.98,embRaw*embRaw*(3.0-2.0*embRaw));',
     '  float bandRot=theme>0.5?max(formT-formDur,0.0)*0.12:0.0;', // white band starts turning only once formed
     '  float hash=fract(seed*7.13+kind*0.37);',
+    '  float hash2=fract(aScatter.x*12.9898+aScatter.y*78.233+aScatter.z*37.719);',
+    '  float hash3=fract(aScatter.z*17.171+seed*3.717+aScatter.x*5.31);',
+    /* aurora portrait frame: base width 70% of frame width (the
+       landscape video's narrow tree is not copied); landscape clamps
+       the stretch so the cone never turns into a wide ellipse */
+    '  float aurScaleX=clamp(0.72*uRes.x/(0.73*uTreeH),0.5,1.35);',   // canopy ~72% of frame width,
+    /* aurora formation (~9.6s): one blue and one pink glowing
+       particle chase each other a clear step apart (~106 degrees
+       of phase, pink behind and a little below blue — neither
+       touching nor opposite, each colour readable on its own),
+       kept soft rather than bright, spinning fast through
+       seven turns as they rise from base to tip (0.5-6.3s); the
+       inner particle tree grows in sync just inside them, level
+       by level as they pass. At the top the two lights converge
+       into the small five-point star (6.05-6.8s), then a soft
+       curtain of light pours slowly back down from the treetop
+       (6.25-9.15s): a wide, eased front with light lingering
+       above it, so layers brighten gradually with no flare;
+       ornaments kindle one by one with a small trailing
+       twinkle, fine stardust sheds off the front and drifts
+       down, and the ground ring kindles last as the light
+       reaches the base. Settles to 9.6s. */
+    '  float aurGrowRaw=clamp((formT-0.5)/5.8,0.0,1.0);',
+    '  float aurGrow=aurGrowRaw-0.35*sin(6.2832*aurGrowRaw)/6.2832;',
+    '  float aurFront=mix(-0.02,1.02,aurGrow);',   // height of the two rising lights / growth front
+    '  float aurFillRaw=clamp((formT-6.25)/2.9,0.0,1.0);',
+    '  float aurFillEase=aurFillRaw-0.42*sin(6.2832*aurFillRaw)/6.2832;',   // eases in at the star, eases out at the base
+    '  float aurFillFront=mix(1.14,-0.30,aurFillEase);',   // soft curtain descending slowly from the treetop
+    '  float aurFillOn=smoothstep(6.15,6.6,formT)*(1.0-smoothstep(9.05,9.5,formT));',   // the pour-down is live
+    '  float aurJoinRaw=clamp((formT-6.0)/0.55,0.0,1.0);',
+    '  float aurJoin=aurJoinRaw*aurJoinRaw*(3.0-2.0*aurJoinRaw);',
+    '  float lvl0=clamp(p.y,0.0,1.0);',
+    '  float aurFillAmt=smoothstep(aurFillFront-0.10,aurFillFront+0.16,lvl0+(hash2-0.5)*0.05);',   // wide soft band, per-grain stagger: layers brighten gradually, never pop
+    '  float aurSettleRaw=clamp((aurFront-(lvl0-0.08))/0.16,0.0,1.0);',
+    '  float aurSettle=aurSettleRaw*aurSettleRaw*(3.0-2.0*aurSettleRaw);',
+    /* hollow skeleton: ~70% see-through, denser toward the top, the
+       tip nearly solid white; the shell survives, the core does not */
+    '  float shellF=smoothstep(0.3,0.95,length(p.xz)/max(0.365*(1.0-lvl0)+0.01,0.01));',
+    '  float keepFinal=(0.40+0.42*pow(lvl0,1.3))*(0.62+0.55*shellF);',
+    '  keepFinal=max(keepFinal,0.92*smoothstep(0.84,1.0,lvl0));',
+    '  float keepNow=mix(0.52,mix(keepFinal*0.48,keepFinal,aurFillAmt),aurSettle);',
+    '  if(theme>2.5) tw=0.84+0.16*sin(t*(2.2+hash3*2.6)+hash3*641.0);',   // independent gentle twinkle, no unified breathing
     '  if(kind<1.5){',                                   // canopy + ribbon
     '    float level=clamp(p.y,0.0,1.0);',
     '    vec3 tree=p;',
     '    if(theme>0.5&&theme<1.5){ tree.xz*=0.94; tree.y*=1.01; }',   // gold: smooth cone
-    '    if(theme>1.5){ tree.xz*=0.90*(1.0+(fract(p.y*30.0)-0.5)*0.09); }', // blue: 30 needle strata
+    '    if(theme>1.5&&theme<2.5){ tree.xz*=0.90*(1.0+(fract(p.y*30.0)-0.5)*0.09); }', // blue: 30 needle strata
+    '    if(theme>2.5){ tree.xz*=0.98; }',   // aurora: cone squashed to frame width below
     '    if(kind>0.5&&theme>0.5){',   // unwind ribbon: gold one ~3.5-turn band, blue three ~3-turn white bands
-    '      float unwind=level*6.2832*(-2.6);',   // 5.6-turn ribbon -> exactly 3 turns (rotation subtracts),
-    '      if(theme>1.5) unwind+=floor((aScatter.z*0.5+0.5)*3.0)*2.0944;',   // split filaments over the 3 blue bands (independent of height, so each band stays continuous)
+    '      float unwind=level*6.2832*(theme>2.5?0.9:-2.6);',   // 5.6-turn ribbon -> 3 turns gold/blue, 6.5 turns aurora (rotation subtracts),
+    '      if(theme>1.5&&theme<2.5) unwind+=floor((aScatter.z*0.5+0.5)*3.0)*2.0944;',   // split filaments over the 3 blue bands (independent of height, so each band stays continuous)
     '      float cu=cos(unwind), su=sin(unwind);',
     '      tree.xz=mat2(cu,-su,su,cu)*tree.xz;',
-    '      tree.xz*=1.10; size*=theme<0.5?1.0:(theme<1.5?1.18:1.35);',   // pink band untouched (guarded out above); gold band fine and delicate, blue as before
+    '      tree.xz*=1.10; size*=theme<0.5?1.0:(theme<1.5?1.18:(theme<2.5?1.35:1.05));',   // pink band untouched; aurora band fine dotted
     '    }',
     '    if(kind<0.5){',
     '      float e=clamp((lt-2.05-level*1.55-seed*0.55)/1.9,0.0,1.0);',
@@ -1437,21 +1761,34 @@
     '    } else {',
     '      alpha*=clamp((lt-5.0-seed*1.75)/0.65,0.0,1.0);',   // ribbon traces upward
     '    }',
-    '    float rot=uRot+(kind>0.5?bandRot:0.0), cr=cos(rot), sr=sin(rot);',   // formed gold/blue white band keeps turning
+    '    float aurBandAng=(t-formT)*0.42+(formT<9.6?formT*0.12:9.6*0.12+(formT-9.6)*0.42);',   // aurora spiral: slow while forming, then its usual gentle turn
+    '    float rot=uRot+(kind>0.5?(theme>2.5?aurBandAng:bandRot):0.0), cr=cos(rot), sr=sin(rot);',
     '    vec3 pos=tree; pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
     '    if(kind>0.5) alpha*=mix(0.2,1.9,smoothstep(-0.22,0.24,pos.z))*(1.0-me*0.55);',
     '    if(kind>0.5&&theme>0.5&&theme<1.5) alpha*=1.22+0.3*pow(0.5+0.5*sin(seed*44.0-t*2.6),2.0);',   // gold band: soft wave over a fine, dimmer white core
-    '    if(kind>0.5&&theme>1.5) alpha*=1.5;',   // blue: white filaments stay, split over the triple bands
-    '    if(kind<0.5) alpha*=mix(0.6,1.3,smoothstep(-0.3,0.3,pos.z))*(theme<0.5?1.0:(theme<1.5?0.95:1.65));',
-    '    if(kind<0.5&&theme>1.5) alpha*=0.70+0.52*fract(p.y*30.0);',   // blue strata shading
+    '    if(kind>0.5&&theme>1.5&&theme<2.5) alpha*=1.5;',   // blue: white filaments stay, split over the triple bands
+    '    if(kind>0.5&&theme>2.5){',   // aurora: fine dotted spiral, light flowing downward
+    '      float dotPh=fract(level*54.0+t*1.15+hash2*0.10);',
+    /* scattered, the dotted gating lifts: the whole ribbon joins the
+       star river at full strength, as on the first three trees */
+    '      alpha*=mix(0.60*smoothstep(0.0,0.14,dotPh)*(1.0-smoothstep(0.50,0.78,dotPh))*step(hash2,0.90),0.90,me);',
+    '      float coneR2=max(0.365*(1.0-level),0.012);',
+    '      float edgeK=smoothstep(0.72,1.0,abs(pos.x)/coneR2)*(1.0-clamp(abs(pos.z)/coneR2,0.0,1.0));',
+    '      alpha*=mix(1.0+edgeK*0.35,1.0,me);',   // soft arc knots where the spiral crosses the silhouette
+    '    }',
+    /* hollow-skeleton culling is a tree-state look only: grains hidden
+       in the cone fade in as they fly out, so the river is whole */
+    '    if(kind<0.5&&theme>2.5){ alpha*=mix((1.0-smoothstep(keepNow-0.07,keepNow+0.07,hash2))*0.92,1.0,me); size=mix(clamp(size*0.68,1.15,3.4),size,me); }',   // fine dense dust, soft keep edge so fill never pops
+    '    if(kind<0.5) alpha*=mix(0.6,1.3,smoothstep(-0.3,0.3,pos.z))*(theme<0.5?1.0:(theme<1.5?0.95:(theme<2.5?1.65:mix(0.48,0.92,me))));',
+    '    if(kind<0.5&&theme>1.5&&theme<2.5) alpha*=0.70+0.52*fract(p.y*30.0);',   // blue strata shading
     '    alpha*=1.0-uView*0.38; size*=1.0+uView*0.85;',
     '    pos.y+=sin(t*0.9+seed*40.0)*0.0016;',
+    '    if(theme>2.5) pos.x*=aurScaleX;',
     '    vec2 treePx=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
-    '    vec2 drift=vec2(sin(t*0.32+seed*83.0),cos(t*0.27+seed*61.0))*uTreeH*0.008;',
     '    float galDepth=0.72+0.5*(aScatter.z*0.5+0.5);',
     '    depthScale=mix(1.0+pos.z*0.38,galDepth,me);',
-    '    px=mix(treePx,galPx+drift,me);',
-    '    if(forming>0.5){',   // gold / blue only: pink gathers by morph, untouched
+    '    px=mix(treePx,galPx+galDrift,me);',
+    '    if(forming>0.5||(theme>2.5&&formT<9.6)){',   // gold / blue / aurora formation; pink gathers by morph, untouched
     '      vec2 formPx=treePx;',
     '      if(theme<1.5){',   // gold: from nothing — one light spirals up, dust is born only where it has passed
     '        if(kind<0.5){',
@@ -1466,7 +1803,7 @@
     '          alpha*=smoothstep(0.0,0.04,goldF-level);',
     '          veil=exp(-pow((level-goldF)*16.0,2.0))*0.55*smoothstep(0.0,0.04,goldF-level);',
     '        }',
-    '      } else {',                // blue: ghost cone grows under the orbs, curtain lights it top-down
+    '      } else if(theme<2.5) {',                // blue: ghost cone grows under the orbs, curtain lights it top-down
     '        float stratum=floor(level*30.0)/30.0;',
     '        float lit=smoothstep(blueFront,blueFront+0.035,stratum+0.001);',
     '        float curtainOn=smoothstep(1.95,2.4,formT)*(1.0-smoothstep(5.02,5.28,formT));',   // veil glow builds as the orbs crest, not after they vanish
@@ -1483,8 +1820,20 @@
     '        } else {',   // white filaments light stratum by stratum with the tree
     '          alpha*=lit+veil*0.9;',   // lit follows the front from the apex on; no time gate to pop against
     '        }',
+    '      } else {',                // aurora: inner tree grows in sync just inside the two rising lights
+        '        float grown=smoothstep(level+hash*0.035,level+0.10+hash*0.035,aurFront+0.03);',
+        '        formPx=uCenter+(treePx-uCenter)*vec2(mix(0.84,1.0,grown),1.0);',   // newborn dust eases outward into place
+        '        float riseVeil=exp(-pow((level-aurFront)*13.0,2.0))*smoothstep(0.45,0.9,formT)*(1.0-smoothstep(6.0,6.45,formT));',
+        '        float fillDist=level-aurFillFront;',
+        '        float fillGlow=exp(-pow(fillDist*4.2,2.0))*aurFillOn;',   // broad soft curtain, no hard bright line
+        '        float fillTrail=exp(-max(fillDist,0.0)*3.0)*step(0.0,fillDist)*aurFillOn;',   // light lingers above the front, fading upward
+        '        float fillSpark=aurFillAmt*(1.0-aurFillAmt)*4.0*aurFillOn;',          // faint shimmer inside the soft band
+        '        veil=riseVeil*0.7+fillGlow*0.55+fillTrail*0.16;',
+        '        float treeA=mix(0.34,1.0,aurFillAmt);',       // grown tree stays dim until the top-down glow reaches it
+        '        alpha*=mix(grown*treeA*(1.0+riseVeil*0.45+fillGlow*0.55+fillTrail*0.20+fillSpark*0.16*(0.5+0.5*sin(t*7.0+hash*90.0))),1.0,me);',   // scattered mid-formation, ungrown pale fill still flies out at full strength
+        '        size*=mix(mix(0.85,1.0,grown)*(1.0+fillGlow*0.28),1.0,me);',   // grains swell gently as the light passes
     '      }',
-    '      px=formPx;',
+    '      px=theme>2.5?mix(formPx,galPx+galDrift,me):formPx;',   // aurora: formation never pins grains to the tree once scattered
     '    }',
     '    alpha*=tw*mix(1.0,0.55+0.65*(aScatter.z*0.5+0.5),me);',
     '    alpha*=1.0+sin(me*3.1416)*0.55;',
@@ -1492,17 +1841,23 @@
     '  } else if(kind<2.5){',                            // ground dust
     '    float rot=uRot*0.32, cr=cos(rot), sr=sin(rot);',
     '    vec3 pos=p; pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
-    '    alpha*=smoothstep(4.1,6.3,lt)*(1.0-meAll*0.78)*(0.72+0.28*sin(t*1.4+seed*311.0));',
+    '    alpha*=smoothstep(4.1,6.3,lt)*(theme>2.5?1.0:(1.0-meAll*0.78))*(0.72+0.28*sin(t*1.4+seed*311.0));',   // aurora ground stardust joins the river, no pale band left at the base
     '    if(forming>0.5&&theme>0.5&&theme<1.5) alpha*=smoothstep(0.3,1.0,goldF);',   // ground dust only once the tree is mostly born,
-    '    if(forming>0.5&&theme>1.5) alpha*=smoothstep(2.2,5.1,formT);',   // ground dust fades in over the whole descent
+    '    if(forming>0.5&&theme>1.5&&theme<2.5) alpha*=smoothstep(2.2,5.1,formT);',   // ground dust fades in over the whole descent
+    '    if(theme>2.5) alpha*=mix(smoothstep(0.6,3.2,formT),1.0,me)*(0.82+0.34*(1.0-smoothstep(-0.18,0.22,aurFillFront))*(1.0-smoothstep(9.4,11.0,formT)*0.5));',   // ground stardust lifts gently once the light reaches the base, then settles
     '    depthScale=1.0+pos.z*0.22;',
     '    px=uCenter+vec2(pos.x,pos.z*0.17)*uTreeH;',
+    '    if(theme>2.5){',   // gold-white stardust, dense near the centre, on the dark ground
+    '      px=mix(vec2(uRes.x*0.5+p.x*uRes.x*0.54, uCenter.y+(0.02+abs(p.z)*0.23)*uRes.y),galPx+galDrift,me);',
+    '      alpha*=mix(0.82,1.15,me)*(0.8+0.35*sin(t*(2.0+seed*3.0)+seed*401.0)); size=mix(clamp(size*0.80,1.2,3.4),clamp(size*1.15,2.0,5.0),me);',
+    '      depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    }',
     '  } else if(kind<3.5){',                            // snow
     '    float y=mod(p.y-t*(0.013+seed*0.03),1.45);',
     '    float x=mod(p.x+sin(t*(0.35+seed*0.7)+seed*97.0)*0.022+t*0.0035+0.95,1.9)-0.95;',
-    '    alpha*=0.32+0.68*smoothstep(0.8,6.0,lt);',
-    '    depthScale=0.75+seed*0.55;',
-    '    px=uCenter+vec2(x,-y)*uTreeH;',
+    '    alpha*=(0.32+0.68*smoothstep(0.8,6.0,lt))*(theme>2.5?mix(0.48,0.95,me):1.0);',
+    '    depthScale=theme>2.5?mix(0.75+seed*0.55,0.72+0.5*(aScatter.z*0.5+0.5),me):0.75+seed*0.55;',
+    '    px=theme>2.5?mix(uCenter+vec2(x,-y)*uTreeH,galPx+galDrift,me):uCenter+vec2(x,-y)*uTreeH;',   // aurora snow stops falling in a pale column and disperses with everything else
     '  } else if(kind<4.5){',                            // heart
     '    float e=clamp((lt-6.5-seed*0.4)/0.95,0.0,1.0); e=e*e*(3.0-2.0*e);',
     '    vec2 cen=vec2(0.0,1.082);',
@@ -1520,10 +1875,13 @@
     '    float flash=pow(0.5+0.5*sin(t*(1.3+seed*1.6)+seed*227.0),5.0);',
     '    alpha*=e*flash*mix(0.35,1.0,smoothstep(-0.25,0.25,pos.z))*(1.0-uView*0.3);',
     '    if(forming>0.5&&theme>0.5&&theme<1.5) alpha*=smoothstep(0.0,0.08,goldF-level);',
-    '    if(forming>0.5&&theme>1.5) alpha*=smoothstep(blueFront,blueFront+0.04,floor(level*30.0)/30.0+0.001);',
+    '    if(forming>0.5&&theme>1.5&&theme<2.5) alpha*=smoothstep(blueFront,blueFront+0.04,floor(level*30.0)/30.0+0.001);',
+    '    if(theme>2.5){ float sFlash=exp(-pow((level+(hash-0.5)*0.04-aurFillFront)*5.5,2.0))*aurFillOn;',
+    '      alpha*=mix(aurFillAmt*0.5+sFlash*0.55,1.0,me); size=mix(clamp(size*0.85,2.8,6.2)*(1.0+sFlash*0.35),size,me); }',   // aurora points kindle softly as the curtain passes; full strength in the river
     '    alpha*=1.0+me*1.1; size=mix(size,min(size*1.4,11.0),me);',
     '    depthScale=mix(1.0+pos.z*0.38,0.85+0.45*(aScatter.z*0.5+0.5),me);',
-    '    px=mix(uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH,galPx,me);',
+    '    if(theme>2.5) pos.x*=aurScaleX;',
+    '    px=mix(uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH,galPx+galDrift,me);',
     '  } else if(kind<6.5){',                            // light trail
     '    float age=lt-seed;',
     '    vec3 pos=p;',
@@ -1537,6 +1895,7 @@
     '    px=uHead;',
     '    if(theme<0.5) alpha*=smoothstep(1.55,1.9,lt)*(1.0-smoothstep(3.5,4.15,lt));',
     '    else if(theme<1.5){ alpha*=smoothstep(0.18,0.45,formT)*(1.0-smoothstep(2.88,3.3,formT))*1.5; size*=0.62; }',   // the one gold light, first thing in an empty frame,
+    '    else if(theme>2.5){ alpha*=0.0; }',   // aurora: the blue/pink orbiting pair carries the light
     '    else alpha*=0.0;',
     '  } else if(kind<9.5){',                            // gold five-point star
     '    float appear=theme>0.5&&theme<1.5?(forming>0.5?smoothstep(2.84,3.18,formT):1.0):0.0;',
@@ -1551,7 +1910,21 @@
     '    alpha*=appear*(1.0-meAll)*mix(0.3,1.5,smoothstep(-0.25,0.25,pos.z));',
     '    depthScale=1.0+pos.z*0.38;',
     '    px=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
-    '  } else if(kind<11.5){',                           // three white orbs, then the gold curtain
+    '  } else if(kind<11.5){',                           // blue: three white orbs + curtain · aurora: one blue, one pink light
+    '    if(theme>2.5){',
+    '      float orbIdx=step(0.5,hash);',               // 0 blue leads, 1 pink follows a clear step behind
+    '      float trail=pow(hash3,1.6)*0.85;',           // short comet tail, ends well before the other light
+    '      float lvl2=max(clamp(aurFront,0.02,0.99)-trail*0.036-orbIdx*0.038,0.005);',
+    '      float oa2=0.85+uRot+aurGrow*43.982-orbIdx*1.85-trail*1.30;',   // seven fast turns, ~106-degree phase gap: distinct, not opposite
+    '      float conv=smoothstep(6.05,6.55,formT);',    // both lights converge into the star
+    '      float orad2=(0.365*(1.0-lvl2)*1.14+0.035)*(1.0-conv);',
+    '      vec3 oPos=vec3(cos(oa2)*orad2,mix(lvl2,1.07,conv),sin(oa2)*orad2)+p*0.68*(1.0-conv*0.5);',   // tight core, so each reads as one particle
+    '      alpha*=smoothstep(0.05,0.55,formT)*(1.0-smoothstep(6.35,6.85,formT))',
+    '            *(0.58-trail*0.44)*mix(0.62,1.02,smoothstep(-0.25,0.25,oPos.z));',   // soft glow, gentler front/back contrast so neither vanishes
+    '      depthScale=1.12+oPos.z*0.4; size*=1.18*(1.0-trail*0.38);',
+    '      if(hash2>0.95){ size*=2.6; alpha*=0.16; }',   // faint halo around each light
+    '      px=mix(uCenter+vec2(oPos.x*aurScaleX,-oPos.y+oPos.z*0.10)*uTreeH,galPx+galDrift,me);',
+    '    } else {',
     '    float orbIdx=floor(seed);',
     '    float oa=0.85-blueOrbLvl*14.137+orbIdx*2.094;',   // 2.25 turns, 120 degrees apart
     '    float orad=0.365*(1.0-blueOrbLvl)*0.90+0.04;',    // radius narrows with the cone
@@ -1589,29 +1962,30 @@
     '    float curA=(exp(-pow(above*5.5,2.0))*1.25+exp(-above*3.6)*0.45)',
     '              *mix(0.42,1.0,clamp((0.97-blueFront)*1.6,0.0,1.0));',
     '    curA*=scatter*(1.0-smoothstep(5.02,5.35,formT));',
-    '    alpha*=(theme>1.5&&forming>0.5?1.0:0.0)*(1.0-meAll)*(orbA+curA)',
+    '    alpha*=(theme>1.5&&theme<2.5&&forming>0.5?1.0:0.0)*(1.0-meAll)*(orbA+curA)',
     '          *mix(0.4,1.3,smoothstep(-0.25,0.25,pos.z));',
     '    depthScale=1.15+pos.z*0.4; size*=mix(1.7,1.05,scatter);',
     '    px=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
+    '    }',
     '  } else if(kind<12.5){',                           // blue top star + ring burst
     '    if(seed<0.5){',
-    '      float appear=theme>1.5?(forming>0.5?smoothstep(6.66,7.02,formT):1.0):0.0;',
+    '      float appear=theme>1.5&&theme<2.5?(forming>0.5?smoothstep(6.66,7.02,formT):1.0):0.0;',   // blue four-point star; aurora has its five-point star (kind 24)
     '      float pulse=1.0+0.035*sin(t*2.4);',
     '      vec2 sp=vec2(0.0,1.09)+(p.xy-vec2(0.0,1.09))*pulse;',
     '      alpha*=appear*(1.0-meAll)*1.15*(0.85+0.3*sin(t*3.2+seed*421.0)); size*=1.3;',
     '      px=uCenter+vec2(sp.x,-sp.y)*uTreeH;',
     '    } else {',
-    '      float age=formT-6.72;',
-    '      float on=theme>1.5&&forming>0.5&&age>0.0&&age<1.15?1.0:0.0;',
-    '      float ba=hash*6.2832, brad=age*0.30*uTreeH;',
-    '      alpha*=on*(1.0-age/1.15)*0.9;',
-    '      px=uCenter+vec2(cos(ba)*brad,-1.09*uTreeH+sin(ba)*brad*0.72);',
+    '      float age=formT-(theme>2.5?6.5:6.72);',
+    '      float on=theme>1.5&&age>0.0&&age<1.15?1.0:0.0;',
+    '      float ba=hash*6.2832, brad=age*0.34*uTreeH;',
+    '      alpha*=on*(1.0-age/1.15)*(theme>2.5?0.65:1.1);',
+    '      px=theme>2.5?mix(uCenter+vec2(cos(ba)*brad,-1.09*uTreeH+sin(ba)*brad*0.72),galPx+galDrift,me):uCenter+vec2(cos(ba)*brad,-1.09*uTreeH+sin(ba)*brad*0.72);',
     '    }',
     '  } else if(kind<13.5){',                           // blue triple white spirals
     '    float level=clamp(p.y,0.0,1.0);',
     '    float brot=uRot+bandRot, cr=cos(brot), sr=sin(brot); vec3 pos=p;',
     '    pos.xz=mat2(cr,-sr,sr,cr)*pos.xz*1.13; size*=1.3;',
-    '    alpha*=(theme>1.5?1.0:0.0)*mix(0.3,1.7,smoothstep(-0.22,0.24,pos.z));',
+    '    alpha*=(theme>1.5&&theme<2.5?1.0:0.0)*mix(0.3,1.7,smoothstep(-0.22,0.24,pos.z));',
     '    if(forming>0.5){',
     '      float lit=smoothstep(blueFront,blueFront+0.035,floor(level*30.0)/30.0+0.001);',
     '      veil=exp(-pow((level-blueFront)*15.0,2.0))*smoothstep(1.95,2.4,formT)*(1.0-smoothstep(5.02,5.28,formT));',
@@ -1626,19 +2000,106 @@
     '    vec3 pos=vec3(cos(ea)*erad,0.018+emberLvl*0.935,sin(ea)*erad)+p;',
     '    float cr=cos(uRot), sr=sin(uRot);',
     '    pos.xz=mat2(cr,-sr,sr,cr)*pos.xz;',
-    '    alpha*=(theme>1.5&&forming>0.5?1.0:0.0)*(1.0-meAll)*1.8',
+    '    alpha*=(theme>1.5&&theme<2.5&&forming>0.5?1.0:0.0)*(1.0-meAll)*1.8',
     '          *smoothstep(5.08,5.32,formT)*(1.0-smoothstep(6.58,6.9,formT))',
     '          *mix(0.4,1.3,smoothstep(-0.25,0.25,pos.z));',
     '    depthScale=1.15+pos.z*0.4; size*=1.5;',
     '    px=uCenter+vec2(pos.x,-pos.y+pos.z*0.10)*uTreeH;',
     '  } else if(kind<15.5){',                           // aurora veils
     '    vec2 ap=p.xy+vec2(sin(t*0.3+seed*6.28)*0.035,sin(t*0.22+seed*9.0)*0.012);',
-    '    float aur=theme>1.5?(forming>0.5?smoothstep(6.72,7.8,formT):1.0):0.0;',
+    '    float aur=theme>1.5&&theme<2.5?(forming>0.5?smoothstep(6.72,7.8,formT):1.0):0.0;',
     '    alpha*=aur*(1.0-meAll)*(0.75+0.25*sin(t*0.5+seed*20.0));',
     '    px=uCenter+vec2(ap.x,-ap.y)*uTreeH;',
-    '  } else {',                                         // soft glows
+    '  } else if(kind<16.5){',                            // curtain ray glints, top 45% only
+    '    float sway=sin(t*0.32+p.y*7.0+seed*6.28)*0.004;',
+    '    float lobeGlow=0.35+0.65*smoothstep(0.14,0.47,p.y);',   // brightest near the lobe bottoms
+    '    alpha*=(theme>2.5?1.0:0.0)*lobeGlow*(0.7+0.45*sin(t*0.55+seed*31.0))*mix(1.0,2.0,me);',
+    '    depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(vec2((p.x+sway)*uRes.x, p.y*uRes.y),galPx+galDrift,me);',   // open palm: glints leave the curtain for the river
+    '  } else if(kind<17.5){',                            // sky stars to the horizon
+    '    alpha*=(theme>2.5?1.0:0.0)*(0.55+0.45*sin(t*(3.14+seed*3.14)+seed*401.0))*mix(1.0,1.1,me);',
+    '    depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(vec2((0.5+p.x)*uRes.x, p.y*uRes.y),galPx+galDrift,me);',
+    '  } else if(kind<18.5){',                            // reflection ripple disc, 3 rings
+    '    float ripple=0.68+0.55*pow(0.5+0.5*sin(t*1.7-seed*22.0),2.0);',
+    '    float discOn=mix(smoothstep(1.0,6.3,formT),1.0,me);',   // reflection disc pools gradually as the tree grows; scattered, it is all in the river
+    '    float ringGlow=(1.0-smoothstep(-0.18,0.22,aurFillFront))*(1.0-smoothstep(9.3,10.8,formT)*0.8);',   // ground ring kindles last, as the curtain reaches the base
+    '    alpha*=(theme>2.5?1.0:0.0)*discOn*ripple*(0.66+0.52*ringGlow)*mix(1.0,0.85,me);',
+    '    depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(vec2(uRes.x*0.5+p.x*uRes.x+sin(t*1.3+p.y*40.0+seed*20.0)*0.0025*uRes.x, uCenter.y+p.y*uRes.y),galPx+galDrift,me);',
+    '  } else if(kind<19.5){',                            // ornaments: centre squashed, glyph not
+    '    vec3 cen=aScatter; vec3 off=p-cen;',
+    '    float cr=cos(uRot), sr=sin(uRot);',
+    '    vec3 cenR=cen; cenR.xz=mat2(cr,-sr,sr,cr)*cenR.xz;',
+    '    vec3 offR=off; offR.xz=mat2(cr,-sr,sr,cr)*offR.xz;',
+    '    float oLvl2=clamp(cen.y/0.97,0.0,1.0);',
+    '    float appear=mix(smoothstep(aurFillFront-0.07,aurFillFront+0.13,oLvl2+(seed-0.5)*0.045),1.0,me);',   // ornaments kindle one by one as the curtain reaches them (seed is per-ornament); scattered, every glyph grain is in the river
+    '    float oFlash=exp(-pow((oLvl2-aurFillFront)*6.0,2.0))*aurFillOn;',
+    '    float oSpark=exp(-max(oLvl2-aurFillFront,0.0)*3.5)*step(0.0,oLvl2-aurFillFront)*aurFillOn*(0.5+0.5*sin(t*9.0+seed*211.0));',   // small twinkle trailing just behind the front
+    '    float oTw=0.78+0.22*sin(t*(2.4+seed*2.4)+seed*211.0)+0.30*pow(0.5+0.5*sin(t*(0.9+seed*0.8)+seed*317.0),8.0);',   // each glyph breathes and flares on its own clock
+    '    alpha*=(theme>2.5?1.0:0.0)*appear*mix(mix(0.18,0.95,smoothstep(-0.25,0.25,cenR.z)),0.95,me)*oTw*(0.82+0.55*oFlash+0.30*oSpark); size*=1.0+oFlash*0.35;',
+    '    size=mix(size,min(size,9.0),me);',   // glyph halo grains shrink to river bokeh
+    '    depthScale=mix(1.0+cenR.z*0.38,0.72+0.5*galSeed.z,me);',
+    '    px=mix(uCenter+vec2(cenR.x*aurScaleX+offR.x,-(cen.y+off.y)+cenR.z*0.10)*uTreeH,galPx2+galDrift,me);',   // every ornament grain disperses; a fist reassembles the glyph
+    '  } else if(kind<20.5){',                            // snowflake bubbles in the air
+    '    vec2 drift=vec2(sin(t*0.34+seed*83.0)*0.014,cos(t*0.27+seed*61.0)*0.011);',
+    '    float bubLvl=clamp((0.715-aScatter.y)/0.57,0.0,1.0);',
+    '    float bubOn=mix(smoothstep(aurFillFront-0.06,aurFillFront+0.14,bubLvl+(seed-0.5)*0.05)*smoothstep(6.15,6.55,formT),1.0,me);',   // bubbles surface as the curtain passes their height; scattered, all in the river
+    '    alpha*=(theme>2.5?1.0:0.0)*bubOn*0.75*(0.8+0.3*sin(t*(2.4+seed*2.0)+seed*171.0));',
+    '    depthScale=mix(1.0,0.72+0.5*galSeed.z,me);',
+    '    px=mix(vec2((0.5+aScatter.x+drift.x)*uRes.x+(p.x-aScatter.x)*uTreeH,',
+    '            (aScatter.y+drift.y)*uRes.y+(p.y-aScatter.y)*uTreeH),galPx2+galDrift,me);',
+    '  } else if(kind<21.5){',                            // large halo balls drifting on the surface
+    '    float hAng=atan(p.z,p.x)+uRot+sin(t*0.13+seed*6.2832)*0.85;',   // wander and swap places, slowly
+    '    float hRad=length(p.xz);',
+    '    vec3 hPos=vec3(cos(hAng)*hRad,p.y+sin(t*0.22+seed*40.0)*0.035,sin(hAng)*hRad);',
+    '    float hOn=mix(smoothstep(aurFillFront-0.08,aurFillFront+0.14,clamp(p.y/0.97,0.0,1.0)+(seed-0.5)*0.04),1.0,me);',
+    '    alpha*=(theme>2.5?1.0:0.0)*hOn*(0.55+0.40*exp(-pow((clamp(p.y/0.97,0.0,1.0)-aurFillFront)*6.0,2.0))*aurFillOn)*mix(mix(0.25,1.1,smoothstep(-0.25,0.25,hPos.z)),3.2,me)*(0.85+0.25*sin(t*0.7+seed*91.0));',
+    '    size=mix(size,7.0+hash*7.0,me);',   // huge surface halos become small river bokeh, brighter to read
+    '    depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(uCenter+vec2(hPos.x*aurScaleX,-hPos.y+hPos.z*0.10)*uTreeH,galPx+galDrift,me);',
+    '  } else if(kind<22.5){',                            // two thin gold orbit rings
+    '    float rIdx=p.y;',
+    '    float rAng=p.x+t*(rIdx<0.5?0.16:-0.12);',
+    '    float rLvl=rIdx<0.5?0.24:0.58;',
+    '    float rRadX=rIdx<0.5?0.305:0.205;',
+    '    float rOn=mix(smoothstep(aurFillFront-0.08,aurFillFront+0.14,rLvl),1.0,me);',
+    '    alpha*=(theme>2.5?1.0:0.0)*rOn*(0.74+0.45*exp(-pow((rLvl-aurFillFront)*6.0,2.0))*aurFillOn)*mix(mix(0.3,1.2,0.5+0.5*sin(rAng)),0.95,me)*(0.75+0.35*sin(t*2.2+seed*131.0));',
+    '    depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(vec2(uRes.x*0.5+cos(rAng)*rRadX*uRes.x,',
+    '            uCenter.y-rLvl*uTreeH+sin(rAng)*0.027*uRes.y),galPx+galDrift,me);',
+    '  } else if(kind<23.5){',                            // reflection light column, stretched ornaments
+    '    float wob=sin(t*1.15+p.y*36.0+seed*43.0)*0.0035*(0.4+seed);',
+    '    float colProg=mix(-0.2,1.2,clamp((formT-2.2)/6.9,0.0,1.0));',
+    '    float colOn=mix(1.0-smoothstep(colProg-0.05,colProg+0.15,seed),1.0,me);',   // reflection column deepens as the tree grows; scattered, all in the river
+    '    alpha*=(theme>2.5?1.0:0.0)*colOn*0.78*(0.72+0.30*sin(t*1.9+p.y*30.0+seed*271.0))*mix(1.0,0.8,me);',
+    '    depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(vec2(uRes.x*0.5+(p.x+wob)*uRes.x, uCenter.y+p.y*uRes.y),galPx+galDrift,me);',
+    '  } else if(kind<24.5){',                            // aurora glowing five-point star
+    '    float appear=mix(smoothstep(5.95,6.5,formT),1.0,me);',      // lights as the blue/pink pair meet at the tip; scattered, star grains are in the river
+    '    float sc=(mix(0.35,1.0,appear)+0.08*sin(3.1416*appear))*(1.0+0.018*sin(t*2.6));',   // gentle swell, settle, breathe
+    '    vec2 cen2=vec2(0.0,1.10+0.025*(1.0-aurJoin)+sin(t*1.3)*0.0035*(1.0-aurJoin));',
+    '    vec2 sp=cen2+(p.xy-vec2(0.0,1.10))*sc;',
+    '    float birth=exp(-pow((formT-6.5)*2.0,2.0));',  // small lift at birth, then steady soft glow
+    '    alpha*=(theme>2.5?1.0:0.0)*appear*(0.88+0.35*birth)*(0.92+0.10*sin(t*3.4+seed*421.0));',
+    '    size=mix(size,min(size,10.0),me);',   // star halo grains shrink to river bokeh; the star itself dissolves grain by grain
+    '    depthScale=mix(1.0,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(uCenter+vec2(sp.x,-sp.y)*uTreeH,galPx+galDrift,me);',
+  '  } else if(kind<25.5){',                            // stardust shed by the descending glow front
+    '    float sLvl=p.y;',
+    '    float sU=clamp((1.14-sLvl)/1.44,0.0,1.0);',
+    '    float ts=6.25+2.9*(sU+0.42*sin(6.2832*sU)/6.2832);',   // when the eased curtain passes this level
+    '    float age=formT-ts, life=clamp(age/2.3,0.0,1.0);',
+    '    float on=step(0.0,age)*(1.0-step(2.3,age));',
+    '    float sAng=p.x+uRot+age*0.22*(hash>0.5?1.0:-1.0);',
+    '    float sRad=(0.365*(1.0-sLvl)*p.z+0.02)*(1.0+life*0.28);',   // drifts outward as it falls
+    '    vec3 sPos=vec3(cos(sAng)*sRad+sin(t*1.4+seed*80.0)*0.006,sLvl-life*0.11+sin(t*1.7+seed*80.0)*0.005,sin(sAng)*sRad);',
+    '    alpha*=(theme>2.5?1.0:0.0)*on*pow(sin(3.1416*life),1.5)*0.75*mix(mix(0.25,1.0,smoothstep(-0.25,0.25,sPos.z)),1.0,me); size*=0.82;',   // shed stardust disperses into the river instead of fading in tree shape
+    '    depthScale=mix(1.0+sPos.z*0.38,0.72+0.5*(aScatter.z*0.5+0.5),me);',
+    '    px=mix(uCenter+vec2(sPos.x*aurScaleX,-sPos.y+sPos.z*0.10)*uTreeH,galPx+galDrift,me);',
+  '  } else {',                                         // soft glows
     '    px=uCenter+vec2(p.x,-p.y)*uTreeH;',
-    '    alpha*=smoothstep(2.4,5.6,lt)*(1.0-meAll*0.55)*(theme<0.5?1.0:(theme<1.5?0.30:0.42));',   // gold halo kept fainter than blue
+    '    alpha*=smoothstep(2.4,5.6,lt)*(theme>2.5?(1.0-meAll):(1.0-meAll*0.55))*(theme<0.5?1.0:(theme<1.5?0.30:(theme<2.5?0.42:0.06)));',   // aurora: halo balls carry the glow; scattered, the pale glow leaves no tree ghost
     '    if(forming>0.5&&theme>0.5&&theme<1.5) alpha*=smoothstep(0.2,0.95,goldF);',   // no gold haze before the light creates it
     '    if(seed>0.35) alpha*=clamp((lt-6.5)/0.9,0.0,1.0)*(1.0-meAll)*(theme<0.5?1.0:0.0);',
     '  }',
@@ -1651,7 +2112,7 @@
     '    if(kind>1.5&&kind<2.5) col*=0.62;',
     '    if(kind>2.5&&kind<3.5) col=mix(col,vec3(1.0,0.98,0.92),0.75);',
     '    if(kind>7.5) col=vec3(1.0,0.68,0.24);',
-    '  } else if(theme>1.5&&kind<8.5){',                 // ice blue #6a99de + warm lights + aurora, kept deep
+    '  } else if(theme>1.5&&theme<2.5&&kind<8.5){',                 // ice blue #6a99de + warm lights + aurora, kept deep
     '    col=mix(vec3(0.24,0.44,0.95),vec3(0.55,0.72,1.0),hash);',
     '    col=mix(col,vec3(0.78,0.89,1.0),smoothstep(0.85,1.0,hash)*0.7+lvl*0.10);',
     '    if(kind<0.5&&hash>0.945) col=vec3(1.0,0.79,0.54);',          // warm gold lights #ffc98a
@@ -1661,15 +2122,41 @@
     '    if(kind>2.5&&kind<3.5) col=mix(col,vec3(0.95,0.98,1.0),0.8);',
     '    if(kind>4.5&&kind<5.5&&hash>0.6) col=vec3(1.0,0.82,0.55);',
     '    if(kind>7.5) col=vec3(0.35,0.58,0.95);',
+    '  } else if(theme>2.5&&kind<8.5){',                 // aurora: silver 60, cyan 20, gold 10, pink-purple 10
+    '    col=hash3<0.55?mix(vec3(0.45,0.68,0.98),vec3(0.72,0.88,1.0),hash):',
+    '        hash3<0.78?vec3(0.35,0.80,0.98):',          // ice cyan
+    '        hash3<0.89?vec3(0.92,0.76,0.48):',          // muted gold
+    '                   vec3(0.90,0.62,0.82);',          // muted pink
+    '    col=mix(col,vec3(0.85,0.95,1.0),smoothstep(0.82,1.0,lvl)*0.25);',   // tip pale ice, not white
+    '    if(kind>0.5&&kind<1.5) col=mix(vec3(0.35,0.72,1.0),vec3(0.78,0.92,1.0),smoothstep(0.45,0.95,hash3));',
+    '    if(kind>1.5&&kind<2.5) col=hash3<0.72?vec3(1.0,0.85,0.54):vec3(1.0,0.97,0.9);',   // ground gold-white stardust
+    '    if(kind>2.5&&kind<3.5) col=mix(col,vec3(0.85,0.93,1.0),0.85);',
+    '    if(kind>7.5) col=vec3(0.55,0.75,1.0);',
     '  }',
-    '  if(kind>10.5&&kind<11.5) col=mix(vec3(1.0,1.0,1.0),vec3(1.0,0.72,0.32),curtainMix);',
+    '  if(kind>15.5&&kind<16.5){',                      // 11s hue cycle, travelling across the drapes
+    '    float cyc=fract(t/11.0+p.x*0.35);',
+    '    vec3 cA=vec3(0.61,0.36,1.0), cB=vec3(0.84,0.31,0.78), cC=vec3(0.25,0.85,0.85), cD=vec3(1.0,0.42,0.55);',
+    '    col=cyc<0.25?mix(cA,cB,cyc*4.0):cyc<0.5?mix(cB,cC,(cyc-0.25)*4.0):',
+    '        cyc<0.75?mix(cC,cD,(cyc-0.5)*4.0):mix(cD,cA,(cyc-0.75)*4.0);',
+    '  }',
+
+    '  if(kind>6.5&&kind<7.5&&theme>2.5) col=vec3(0.75,0.92,1.0);',   // stacking ring light, icy cyan-white
+    '  if(kind>10.5&&kind<11.5&&theme>2.5) col=mix(step(0.5,hash)<0.5?vec3(0.20,0.60,1.0):vec3(1.0,0.34,0.66),vec3(0.95,0.98,1.0),pow(hash2,2.0)*0.16);',   // saturated blue vs pink, barely whitened so the two never merge
+    '  else if(kind>10.5&&kind<11.5) col=mix(vec3(1.0,1.0,1.0),vec3(1.0,0.72,0.32),curtainMix);',
     '  if(kind>6.5&&kind<7.5&&theme>0.5&&theme<1.5) col=vec3(1.0,0.93,0.78);',   // the one white-gold light
-    '  if(kind>4.5&&kind<5.5&&theme>1.5){',            // coloured balls on the blue tree
+    '  if(kind>4.5&&kind<5.5&&theme>1.5&&theme<2.5){',            // coloured balls on the blue tree
     '    col=hash>0.78?vec3(1.0,0.45,0.42):hash>0.56?vec3(1.0,0.79,0.4):hash>0.34?vec3(0.35,0.9,0.7):vec3(0.92,0.96,1.0);',
     '  }',
-    '  col=mix(col,vec3(1.0,0.79,0.54),clamp(veil,0.0,1.0)*0.85);',  // golden veil front
+    '  if(kind>24.5&&kind<25.5){',                      // stardust: ice white / pink / gold / cyan
+    '    col=hash3<0.4?vec3(0.85,0.94,1.0):hash3<0.65?vec3(1.0,0.62,0.85):hash3<0.85?vec3(1.0,0.85,0.54):vec3(0.5,0.94,1.0);',
+  '  }',
+  '  if(kind>4.5&&kind<5.5&&theme>2.5){',            // aurora sparkles: pink/gold/cyan/white
+    '    col=hash3<0.6?vec3(0.82,0.93,1.0):hash3<0.8?vec3(0.45,0.85,1.0):hash3<0.9?vec3(0.92,0.76,0.48):vec3(0.90,0.62,0.82);',
+    '  }',
+    '  col=mix(col,theme>2.5?vec3(0.70,0.92,1.0):vec3(1.0,0.79,0.54),clamp(veil,0.0,1.0)*(theme>2.5?0.62:0.85));',  // golden veil front; icy pour-down front on aurora
     '  vColor=mix(col,vec3(1.0,0.76,0.52),uView*0.42*step(kind,1.5));',
     '  vAlpha=alpha; vKind=kind;',
+    '  vBloom=theme>2.5&&((kind<1.5)||(kind>4.5&&kind<5.5)||(kind>18.5&&kind<19.5)||(kind>24.5&&kind<25.5))?1.0:0.0;',
     /* fully transparent points (unborn gold/blue dust, spent trail,
        other themes' ornaments) are clipped here instead of rasterising
        a glowing square only to discard every fragment */
@@ -1680,18 +2167,22 @@
   ].join('\n');
   var FS = [
     'precision mediump float;',
-    'varying vec3 vColor; varying float vAlpha; varying float vKind;',
+    'varying vec3 vColor; varying float vAlpha; varying float vKind; varying float vBloom;',
     'void main(){',
     '  vec2 uv=gl_PointCoord-0.5;',
-    '  float d=((vKind>7.5&&vKind<8.5)||vKind>14.5)? length(vec2(uv.x,uv.y*3.4))*2.0 : length(uv)*2.0;',
+    '  float d=(vKind>15.5&&vKind<16.5)? length(vec2(uv.x*1.9,uv.y*0.5))*2.0 : ((vKind>22.5&&vKind<23.5)? length(vec2(uv.x*2.3,uv.y*0.5))*2.0 : (((vKind>7.5&&vKind<8.5)||(vKind>14.5&&vKind<15.5))? length(vec2(uv.x,uv.y*3.4))*2.0 : length(uv)*2.0));',
     '  float fall=pow(clamp(1.0-d,0.0,1.0),1.65);',
     '  float core=pow(clamp(1.0-d*2.3,0.0,1.0),2.0);',
     '  float a=vAlpha*(fall*0.85+core*0.8);',
-    '  if((vKind>0.5&&vKind<1.5)||vKind>12.5) a=vAlpha*(pow(clamp(1.0-d,0.0,1.0),2.7)*0.68+core*1.4);',
-    '  if((vKind>4.5&&vKind<5.5)||(vKind>8.5&&vKind<9.5)||vKind>11.5){',
-    '    float cross=pow(clamp(1.0-abs(uv.x)*15.0,0.0,1.0),2.0)',
-    '              +pow(clamp(1.0-abs(uv.y)*15.0,0.0,1.0),2.0);',
-    '    a+=vAlpha*cross*fall*0.85;',
+    '  if((vKind>0.5&&vKind<1.5)||(vKind>12.5&&vKind<15.5)||(vKind>17.5&&vKind<18.5)||(vKind>22.5&&vKind<23.5)) a=vAlpha*(pow(clamp(1.0-d,0.0,1.0),2.7)*0.68+core*1.4);',
+    '  if(vBloom>0.5) a=vAlpha*(exp(-d*d*3.2)*0.38+core*0.55);',   // aurora dust: soft gaussian bloom, gentle core
+    '  if(vKind>20.5&&vKind<21.5) a=vAlpha*exp(-d*d*3.0);',   // halo balls: pure gaussian blur, no core
+    '  if(vKind>23.5&&vKind<24.5) a=vAlpha*(exp(-d*d*2.6)*0.55+core*0.35);',   // top star: round soft grains, shape from the outline, no spiky cross
+    '  if((vKind>4.5&&vKind<5.5)||(vKind>8.5&&vKind<9.5)||(vKind>11.5&&vKind<15.5)||(vKind>16.5&&vKind<17.5)||(vKind>24.5&&vKind<25.5)){',
+    '    float crossW=vBloom>0.5?19.0:15.0;',
+    '    float cross=pow(clamp(1.0-abs(uv.x)*crossW,0.0,1.0),2.0)',
+    '              +pow(clamp(1.0-abs(uv.y)*crossW,0.0,1.0),2.0);',
+    '    a+=vAlpha*cross*fall*(vBloom>0.5?0.38:0.85);',
     '  }',
     '  if(a<0.0025) discard;',
     '  gl_FragColor=vec4(vColor*a,a);',
@@ -1770,6 +2261,7 @@
     if (typeof assignCardPositions === 'function' && typeof photoCards !== 'undefined' && photoCards.length)
       assignCardPositions();
     giftWrap.style.bottom = Math.max(120, H - baseY - 4) + 'px';
+    auroraSized = false;   // aurora sky canvas re-sizes on next draw
   }
   /* coalesce resize bursts into one layout per frame */
   var layoutQueued = false;
@@ -1789,8 +2281,8 @@
   var rotY = 0, rotVel = 0, dragging = false;
   var zoom = 1, zoomTarget = 1;
   var gestureOn = false, gestureStarting = false;
-  var theme = 0;                 // 0 pink-white · 1 gold · 2 blue
-  var formStartAt = -100;        // gold/blue formation clock; far past = idle
+  var theme = 0;                 // 0 pink-white · 1 gold · 2 blue · 3 aurora ice-blue
+  var formStartAt = -100;        // gold/blue/aurora formation clock; far past = idle
   var pinkGatherTimer = null;    // switch back to pink: scatter, then gather
   var goldGlowTimer = null;      // gold backdrop glow waits for the tree
   var pendingPinkFrom = null;    // theme index being scattered before pink gathers
@@ -1798,6 +2290,275 @@
   function nowSec() { return (performance.now() - startAt) / 1000 + timeOffset; }
 
   var lastFrame = performance.now(), emaDt = 16, adaptStage = 0, adaptAt = 0;
+
+  /* Aurora sky: vertical curtain drapes with rounded glowing lobes
+     plus a horizontal wave band, hue-cycling purple -> magenta ->
+     cyan -> pink-red over 11s. Painted at low resolution on its own
+     canvas (CSS blur softens the rays into translucent veils) and
+     only while the aurora tree is up, throttled to ~24fps. */
+  var auroraSky = document.getElementById('auroraSky');
+  var auroraCtx = null;                 // 2d fallback, claimed only if WebGL fails
+  var auroraGL = null, auroraGLUni = null, auroraGLTried = false;
+  var auroraDrawnAt = 0, auroraSized = false;
+
+  /* Aurora sky shader: three noise-warped curtain layers with soft
+     hanging lobes and fine vertical ray striations, a horizontal
+     wave band behind the tree, and a slow purple -> magenta -> cyan
+     -> green -> pink-red hue cycle travelling across the sky. The
+     lower rim of each curtain burns brightest and whitens toward
+     green-cyan, the way real aurora fringes do; everything above
+     dissolves upward into the navy. Painted at a fraction of screen
+     resolution (the CSS blur finishes the softness) and throttled,
+     with the resolution stepping down under the adaptive loop. */
+  var AUR_FS = [
+    'precision mediump float;',
+    'uniform float uT; uniform vec2 uRes;',
+    'float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }',
+    'float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);',
+    '  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }',
+    'float fbm(vec2 p){ float v=0.0, a=0.5; mat2 m=mat2(1.6,1.2,-1.2,1.6);',
+    '  for(int i=0;i<4;i++){ v+=a*noise(p); p=m*p; a*=0.5; } return v; }',
+    'vec3 palette(float ph){ ph=fract(ph); float seg=ph*5.0; float f=fract(seg);',
+    '  vec3 c0=vec3(0.55,0.32,1.0), c1=vec3(0.88,0.30,0.82), c2=vec3(0.20,0.85,0.88),',
+    '       c3=vec3(0.25,0.95,0.62), c4=vec3(1.0,0.38,0.52);',
+    '  vec3 col=seg<1.0?mix(c0,c1,f):seg<2.0?mix(c1,c2,f):seg<3.0?mix(c2,c3,f):',
+    '           seg<4.0?mix(c3,c4,f):mix(c4,c0,f); return col; }',
+    'vec3 curtain(vec2 uv,float seed,float speed,float base,float amp,float rayFreq,float hueOff,float gain){',
+    '  float warp=fbm(vec2(uv.x*2.2+seed+uT*0.016*speed,seed*3.7));',
+    '  float edge=base+(warp-0.5)*amp+0.045*sin(uv.x*5.1+seed+uT*0.05*speed);',
+    '  float drape=0.50+0.70*fbm(vec2(uv.x*3.0-uT*0.010*speed+seed*7.0,seed));',
+    '  drape=pow(clamp(drape,0.0,1.15),1.6);',
+    '  float rays=fbm(vec2(uv.x*rayFreq+warp*4.2+uT*0.030*speed,uv.y*1.4-uT*0.012*speed));',
+    '  float stri=smoothstep(0.26,0.92,rays);',
+    '  float fine=noise(vec2(uv.x*rayFreq*3.7+warp*6.0,uv.y*0.8-uT*0.02*speed));',
+    '  stri*=0.80+0.35*fine;',
+    '  float d=edge-uv.y;',
+    '  float body=exp(-max(d,0.0)*2.7)*smoothstep(-0.030,0.008,d);',
+    '  body*=0.30+0.70*smoothstep(0.0,0.28,uv.y);',
+    '  float inten=body*(0.32+0.88*stri)*drape*gain;',
+    '  float phase=uT/16.0+uv.x*0.30+hueOff;',
+    '  vec3 col=mix(palette(phase),palette(phase+0.22),clamp(d*2.2,0.0,1.0));',
+    '  col=mix(vec3(0.55,1.0,0.85),col,0.45+0.55*smoothstep(0.0,0.10,d));',
+    '  return col*inten; }',
+    'void main(){',
+    '  vec2 uv=gl_FragCoord.xy/uRes; uv.y=1.0-uv.y;',   // y down, 0 top of sky
+    '  vec3 col=vec3(0.0);',
+    '  float wash=fbm(uv*vec2(2.4,1.6)+vec2(uT*0.006,0.0));',
+    '  col+=palette(uT/16.0+uv.x*0.20+0.45)*pow(wash,2.4)*0.20*smoothstep(1.0,0.15,uv.y);',
+    '  col+=curtain(uv,1.7,0.7,0.60,0.34,14.0,0.00,0.85);',
+    '  col+=curtain(uv,4.3,1.0,0.72,0.30,18.0,0.13,1.25);',
+    '  col+=curtain(uv,8.9,1.35,0.50,0.26,26.0,0.30,0.60);',
+    /* horizontal wave band behind the tree, bright lower rim */
+    '  float bandY=0.80+0.065*sin(uv.x*4.2-0.6+sin(uT*0.05)*0.8)',
+    '             +(fbm(vec2(uv.x*2.5+uT*0.010,3.3))-0.5)*0.10;',
+    '  float bd=bandY-uv.y;',
+    '  float band=exp(-max(bd,0.0)*7.0)*smoothstep(-0.030,0.008,bd);',
+    '  float bRays=smoothstep(0.26,0.92,fbm(vec2(uv.x*22.0+uT*0.025,uv.y*1.2-uT*0.010)));',
+    '  col+=palette(uT/16.0+uv.x*0.30+0.08)*band*(0.22+0.55*bRays)*0.75;',
+    '  col=vec3(1.0)-exp(-col*1.6);',                    // soft filmic shoulder
+    '  float lum=dot(col,vec3(0.3333));',
+    '  float alpha=clamp(lum*1.45,0.0,0.96)*smoothstep(1.0,0.86,uv.y);',
+    '  alpha*=smoothstep(0.0,0.05,uv.x)*smoothstep(1.0,0.95,uv.x)*0.25+0.75;',
+    '  gl_FragColor=vec4(col,alpha);',
+    '}'
+  ].join('\n');
+  function auroraCompile(gl2, type, src) {
+    var sh = gl2.createShader(type);
+    gl2.shaderSource(sh, src); gl2.compileShader(sh);
+    return gl2.getShaderParameter(sh, gl2.COMPILE_STATUS) ? sh : null;
+  }
+  function initAuroraGL() {
+    auroraGLTried = true;
+    if (!auroraSky || !auroraSky.getContext) return;
+    /* prove the shader on a scratch canvas first: claiming the real
+       canvas for WebGL and then failing would lock out the 2d path */
+    var test = document.createElement('canvas');
+    var tg = test.getContext('webgl') || test.getContext('experimental-webgl');
+    if (!tg || !auroraCompile(tg, tg.FRAGMENT_SHADER, AUR_FS)) return;
+    var gl2 = auroraSky.getContext('webgl', { alpha: true, premultipliedAlpha: false, depth: false, stencil: false, antialias: false }) ||
+              auroraSky.getContext('experimental-webgl', { alpha: true, premultipliedAlpha: false, depth: false });
+    if (!gl2) return;
+    var vs = auroraCompile(gl2, gl2.VERTEX_SHADER,
+      'attribute vec2 aP; void main(){ gl_Position=vec4(aP,0.0,1.0); }');
+    var fs = auroraCompile(gl2, gl2.FRAGMENT_SHADER, AUR_FS);
+    if (!vs || !fs) return;
+    var prog2 = gl2.createProgram();
+    gl2.attachShader(prog2, vs); gl2.attachShader(prog2, fs); gl2.linkProgram(prog2);
+    if (!gl2.getProgramParameter(prog2, gl2.LINK_STATUS)) return;
+    gl2.useProgram(prog2);
+    var buf2 = gl2.createBuffer();
+    gl2.bindBuffer(gl2.ARRAY_BUFFER, buf2);
+    gl2.bufferData(gl2.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl2.STATIC_DRAW);
+    var loc = gl2.getAttribLocation(prog2, 'aP');
+    gl2.enableVertexAttribArray(loc);
+    gl2.vertexAttribPointer(loc, 2, gl2.FLOAT, false, 0, 0);
+    auroraGL = gl2;
+    auroraGLUni = { uT: gl2.getUniformLocation(prog2, 'uT'),
+                    uRes: gl2.getUniformLocation(prog2, 'uRes') };
+    auroraSky.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault(); auroraGL = null; auroraGLTried = false;
+    });
+  }
+  var AUR_STOPS = [[155, 92, 255], [214, 80, 200], [63, 216, 216], [255, 92, 122]];
+  var AUR_DRAPES = [[0.05, 0.13, 0.42], [0.18, 0.12, 0.50], [0.32, 0.14, 0.40],
+                    [0.46, 0.12, 0.47], [0.60, 0.14, 0.39], [0.74, 0.12, 0.49],
+                    [0.88, 0.13, 0.43]];
+  var AUR_WAVE = [[0, 0.34], [0.25, 0.40], [0.55, 0.48], [0.8, 0.46], [1, 0.39]];
+  function aurColor(phase, alpha) {
+    var ph = ((phase % 1) + 1) % 1, seg = ph * 4, i = Math.floor(seg) % 4, f = seg - Math.floor(seg);
+    var a = AUR_STOPS[i], b = AUR_STOPS[(i + 1) % 4];
+    return 'rgba(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' +
+      Math.round(a[1] + (b[1] - a[1]) * f) + ',' +
+      Math.round(a[2] + (b[2] - a[2]) * f) + ',' + alpha + ')';
+  }
+  function aurWaveY(x) {
+    for (var i = 0; i < AUR_WAVE.length - 1; i++) {
+      var p0 = AUR_WAVE[Math.max(0, i - 1)], p1 = AUR_WAVE[i],
+          p2 = AUR_WAVE[i + 1], p3 = AUR_WAVE[Math.min(AUR_WAVE.length - 1, i + 2)];
+      if (x <= p2[0] || i === AUR_WAVE.length - 2) {
+        var u = clamp((x - p1[0]) / (p2[0] - p1[0]), 0, 1), u2 = u * u, u3 = u2 * u;
+        return 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u +
+          (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 +
+          (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3);
+      }
+    }
+    return 0.34;
+  }
+  function drawAuroraSky(t) {
+    if (theme !== 3 || document.hidden || !auroraSky) return;
+    if (!auroraGLTried) initAuroraGL();
+    var nowMs = performance.now();
+    if (!auroraSized) {
+      /* resolution tier: fullest on strong devices, stepping down
+         with the adaptive loop so the curtains never cost frames */
+      var skyScale = adaptStage >= 2 ? 0.30 : quality < 0.7 ? 0.42 : 0.55;
+      auroraSky.width = Math.max(140, Math.round(W * skyScale));
+      auroraSky.height = Math.max(110, Math.round(H * 0.72 * skyScale));
+      auroraSized = true; auroraDrawnAt = 0;
+    }
+    if (nowMs - auroraDrawnAt < (adaptStage >= 1 ? 50 : 33)) return;
+    auroraDrawnAt = nowMs;
+    var tt = reduced ? 3.0 : t;
+    if (auroraGL) {
+      auroraGL.viewport(0, 0, auroraSky.width, auroraSky.height);
+      auroraGL.clearColor(0, 0, 0, 0);
+      auroraGL.clear(auroraGL.COLOR_BUFFER_BIT);
+      auroraGL.uniform1f(auroraGLUni.uT, tt);
+      auroraGL.uniform2f(auroraGLUni.uRes, auroraSky.width, auroraSky.height);
+      auroraGL.drawArrays(auroraGL.TRIANGLES, 0, 3);
+      return;
+    }
+    if (!auroraCtx) auroraCtx = auroraSky.getContext('2d');
+    if (!auroraCtx) return;
+    var ctx = auroraCtx, cw = auroraSky.width, ch = auroraSky.height;
+    function X(fx) { return fx * cw; }
+    function Y(fy) { return fy / 0.72 * ch; }   // fy = frame-height fraction
+    ctx.clearRect(0, 0, cw, ch);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+    /* diffuse wash behind the drapes: one connected curtain sheet,
+       the gaps between drapes staying darker, never black tubes */
+    [0.22, 0.52, 0.82].forEach(function (wx3, wi) {
+      ctx.save();
+      ctx.translate(X(wx3), Y(0.21));
+      ctx.scale(1, 0.62);
+      var wash = ctx.createRadialGradient(0, 0, 0, 0, 0, X(0.40));
+      wash.addColorStop(0, aurColor(tt / 11 + wx3 * 0.35, 0.13));
+      wash.addColorStop(1, aurColor(tt / 11 + wx3 * 0.35, 0));
+      ctx.globalAlpha = 1; ctx.fillStyle = wash;
+      ctx.beginPath(); ctx.arc(0, 0, X(0.40), 0, TAU); ctx.fill();
+      ctx.restore();
+    });
+    /* vertical drapes: fine striated rays, dark gaps between drapes,
+       rounded lobe at the bottom with the brightest core */
+    AUR_DRAPES.forEach(function (dr, di) {
+      var phase = tt / 11 + dr[0] * 0.35;
+      var grad = ctx.createLinearGradient(0, 0, 0, Y(dr[2]));
+      grad.addColorStop(0, aurColor(phase, 0));
+      grad.addColorStop(0.38, aurColor(phase, 0.17));
+      grad.addColorStop(0.78, aurColor(phase + 0.06, 0.32));
+      grad.addColorStop(1, aurColor(phase + 0.1, 0.05));
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = Math.max(1.4, cw * dr[1] / 42 * 1.8);
+      for (var i = 0; i <= 42; i++) {
+        var u = i / 42;
+        /* rounded lobe with an irregular, hand-torn lower edge */
+        var lobeY = dr[2] - Math.pow(Math.abs(u - 0.5) * 2, 2) * 0.07 +
+          Math.sin(i * 12.989 + di * 7.7) * 0.011 + Math.sin(u * 23 + di * 3.1) * 0.008;
+        var sway = Math.sin(tt * 0.32 + di * 1.7 + u * 3.1) * 0.013;
+        /* fan out diffuse at the top, gather into the lobe below;
+           each ray fades out at its own tip instead of ending hard */
+        var rayA = 0.62 * (0.25 + 0.75 * Math.sin(u * Math.PI)) *
+          (0.5 + 0.5 * Math.sin(u * 74 + di * 9.3));
+        var segs = [[-0.03, 0.52, 1], [0.52, 0.8, 0.72], [0.8, 1, 0.34]];
+        for (var sg = 0; sg < 3; sg++) {
+          var f0 = segs[sg][0], f1 = segs[sg][1];
+          function rayX(f) {
+            var spread = 1.32 - 0.54 * Math.max(0, f);
+            return X(dr[0] + (u - 0.5) * dr[1] * spread +
+                     sway * Math.sin(Math.max(0, f) * 2.4));
+          }
+          ctx.globalAlpha = rayA * segs[sg][2];
+          ctx.beginPath();
+          ctx.moveTo(rayX(f0), Y(f0 < 0 ? f0 : lobeY * f0));
+          ctx.lineTo(rayX(f1), Y(lobeY * f1));
+          ctx.stroke();
+        }
+      }
+      /* lobe glow, brightest at the瓣心 */
+      ctx.save();
+      ctx.translate(X(dr[0] + Math.sin(tt * 0.32 + di * 1.7 + 1.55) * 0.007), Y(dr[2] - 0.018));
+      ctx.scale(1, 0.34);
+      var lobe = ctx.createRadialGradient(0, 0, 0, 0, 0, X(dr[1]) * 0.72);
+      lobe.addColorStop(0, aurColor(phase + 0.08, 0.27));
+      lobe.addColorStop(0.55, aurColor(phase + 0.04, 0.14));
+      lobe.addColorStop(1, aurColor(phase, 0));
+      ctx.globalAlpha = 1; ctx.fillStyle = lobe;
+      ctx.beginPath(); ctx.arc(0, 0, X(dr[1]) * 0.72, 0, TAU); ctx.fill();
+      ctx.restore();
+    });
+    /* horizontal wave band: left high, dipping right, rising again,
+       lower edge brightest, behind the tree's midsection */
+    var waveGrad = ctx.createLinearGradient(0, Y(0.31), 0, Y(0.56));
+    waveGrad.addColorStop(0, 'rgba(120,90,255,0)');
+    waveGrad.addColorStop(0.72, 'rgba(150,110,255,0.10)');
+    waveGrad.addColorStop(1, 'rgba(190,150,255,0.22)');
+    ctx.fillStyle = waveGrad;
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    for (var wx = 0; wx <= 1.001; wx += 0.02) {
+      var wy = aurWaveY(wx);
+      if (wx === 0) ctx.moveTo(X(wx), Y(wy)); else ctx.lineTo(X(wx), Y(wy));
+    }
+    for (var wx2 = 1; wx2 >= -0.001; wx2 -= 0.02)
+      ctx.lineTo(X(wx2), Y(aurWaveY(wx2) + 0.062));
+    ctx.closePath(); ctx.fill();
+    ctx.lineWidth = Math.max(1.2, cw * 0.004);
+    for (var sx = 0; sx <= cw; sx += 3) {
+      var fx = sx / cw, topY = aurWaveY(fx);
+      ctx.strokeStyle = aurColor(tt / 11 + fx * 0.35, 0.20);
+      ctx.globalAlpha = 0.5 + 0.5 * Math.sin(fx * 190 + tt * 0.7);
+      ctx.beginPath();
+      ctx.moveTo(sx, Y(topY));
+      ctx.lineTo(sx + Math.sin(tt * 0.4 + fx * 8) * 2, Y(topY + 0.062));
+      ctx.stroke();
+    }
+    /* bright lower edge */
+    ctx.globalAlpha = 0.75;
+    ctx.lineWidth = Math.max(1.4, cw * 0.004);
+    ctx.shadowBlur = 12;
+    for (var ex = 0; ex < 1; ex += 0.04) {
+      ctx.strokeStyle = aurColor(tt / 11 + ex * 0.35 + 0.05, 0.7);
+      ctx.shadowColor = aurColor(tt / 11 + ex * 0.35 + 0.05, 0.8);
+      ctx.beginPath();
+      ctx.moveTo(X(ex), Y(aurWaveY(ex) + 0.062));
+      ctx.lineTo(X(ex + 0.04), Y(aurWaveY(ex + 0.04) + 0.062));
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
   function frame() {
     requestAnimationFrame(frame);
     var nowMs = performance.now();
@@ -1817,7 +2578,7 @@
       rotY += rotVel * dt;
       rotVel *= Math.exp(-dt * 1.7);              // inertia with a long, soft tail
       if (formed)
-        rotY += dt * ((theme === 0 ? 0.055 : 0.13) + morph * 0.16);
+        rotY += dt * ((theme === 0 ? 0.055 : theme === 3 ? 0.10 : 0.13) + morph * 0.16);
     }
 
     /* adaptive quality: protect frame rate / heat on weaker devices.
@@ -1828,18 +2589,44 @@
     if (formed && nowMs > adaptAt && emaDt > 24 && adaptStage < 3) {
       adaptStage++; adaptAt = nowMs + 4000; emaDt = 16;
       if (adaptStage === 1) { dprCap = Math.min(dprCap, 1.5); layout(); }
-      else if (adaptStage === 2) drawFraction = 0.72;
+      else if (adaptStage === 2) { drawFraction = 0.72; auroraSized = false; }
       else { dprCap = 1.2; drawFraction = 0.52; layout(); }
     }
 
     updateCards(t, zoomOpen);
+    drawAuroraSky(t);
     if (!prog) return;
     var effH = treeH * zoom;
     var cx = centerX, cy = baseY + (zoom - 1) * treeH * 0.42;
+    if (theme === 3) {
+      /* portrait subject: tree 57% of screen height, base at 71.5%,
+         tip near 14.5%, star near 9%; letter clear below the
+         reflection. Landscape keeps the same presence by height. */
+      if (H >= W) { effH = H * 0.58 * zoom; cy = H * 0.72 + (zoom - 1) * H * 0.20; }
+      else { effH = H * 0.63 * zoom; cy = H * 0.79 + (zoom - 1) * H * 0.20; }
+    }
     /* the one travelling light: pink gift spiral, or the gold light
        climbing the cone surface exactly along its future spiral band */
     var formT = t - formStartAt, headX, headY;
-    if (theme === 1) {
+    if (theme === 3) {
+      /* one ring light, continuous the whole way: it spirals one turn
+         out of the disc heart (0.55-1.35s, angular speed handing over
+         exactly to the skeleton winding), then winds up the cone
+         surface on the ribbon helix itself (6.5 turns, 1.35-4.95s),
+         tracking the growing front, and fades as the fill pours down */
+      var sfRaw = clamp((formT - 1.35) / 3.6, 0, 1);
+      var sf = sfRaw - 0.45 * Math.sin(TAU * sfRaw) / TAU;
+      var headLvl = clamp(-0.08 + 1.18 * sf, 0, 1);
+      var aurSX = clamp(0.72 * W / (0.73 * effH), 0.5, 1.35);
+      var preX = clamp((formT - 0.55) / 0.8, 0, 1);
+      var wind = (2 * preX * preX - preX * preX * preX - 1) * TAU + 43.28 * (-0.08 + 1.18 * sf);
+      var sa2 = 0.85 + rotY + t * 0.42 - wind;
+      var ramp = clamp((formT - 0.6) / 0.9, 0, 1);
+      ramp = ramp * ramp * (3 - 2 * ramp);
+      var sr2 = (R * 1.03 * Math.pow(1 - headLvl, 0.92) + 0.006) * 1.10 * effH * ramp;
+      headX = cx + Math.cos(sa2) * sr2 * aurSX;
+      headY = cy - headLvl * effH + Math.sin(sa2) * sr2 * 0.10;
+    } else if (theme === 1) {
       var gfRaw = clamp((formT - 0.35) / 2.55, 0, 1);
       var gf = gfRaw * gfRaw * (3 - 2 * gfRaw);
       var ga2 = 0.85 - gf * TAU * 3 - rotY;
@@ -1870,7 +2657,8 @@
     /* draw only the kinds this theme/moment can show (see kindRanges):
        canopy, ribbon, ground, snow, sparkles and glows always; heart
        and intro trail pink-only; gold/blue ornaments with their theme;
-       blue orbs and ember only while the blue tree is forming */
+       blue orbs and ember only while the blue tree is forming; aurora
+       curtains/reflection/ornaments only on the aurora tree */
     for (var kind = 0; kind < kindRanges.length; kind++) {
       var range = kindRanges[kind];
       if (!range) continue;
@@ -1879,11 +2667,14 @@
         (kind === 4 && theme === 0) ||
         (kind === 6 && theme === 0 && t < 5.6) ||
         (kind === 7 && ((theme === 0 && t < 4.3) ||
-                        (theme === 1 && formT < 3.5))) ||
+                        (theme === 1 && formT < 3.5) ||
+                        false)) ||
         ((kind === 9 || kind === 10) && theme === 1) ||
-        (kind === 11 && theme === 2 && formT < 7.8) ||
-        ((kind === 12 || kind === 13 || kind === 15) && theme === 2) ||
-        (kind === 14 && theme === 2 && formT < 7.8);
+        (kind === 11 && ((theme === 2 && formT < 7.8) || (theme === 3 && formT < 7.0))) ||
+        (kind === 12 && (theme === 2 || theme === 3)) ||
+        ((kind === 13 || kind === 15) && theme === 2) ||
+        (kind === 14 && theme === 2 && formT < 7.8) ||
+        (kind >= 16 && theme === 3);
       if (!visible) continue;
       /* tiny groups (head glow, aurora) always draw whole */
       var drawCount = range[1] < 200 ? range[1]
@@ -2041,6 +2832,14 @@
              star lighting at the top
        blue  three white orbs spiral up, scatter into a gold curtain
              that lights the tree top-down, ember, star, aurora
+       aurora one blue and one pink glowing particle, 180 degrees
+             apart, orbit slowly around the cone and rise to the tip
+             over ~6s while the inner particle tree grows in sync
+             just inside them; the pair converges into the star and
+             the glow then pours down from the treetop, lighting the
+             tree layer by layer (~9.6s in all); colour-cycling
+             curtains over a lake, a ripple disc and light column
+             reflected below, no mountains
      Switching back to pink from a formed gold/blue tree first lets
      that tree scatter into the star river, then the pink particles
      gather — the same gather as a fist, no code re-typed, no gift. */
@@ -2055,9 +2854,9 @@
     pendingPinkFrom = null;
   }
   function isForming() {
-    return theme !== 0 && nowSec() - formStartAt < (theme === 1 ? 3.6 : 7.8);
+    return theme !== 0 && nowSec() - formStartAt < (theme === 1 ? 3.6 : theme === 2 ? 7.8 : 9.6);
   }
-  function startFormation() {          // gold / blue only
+  function startFormation() {          // gold / blue / aurora only
     cancelPendingPink();
     formStartAt = nowSec();
     morph = 0; morphTarget = 0;
@@ -2080,7 +2879,7 @@
       var from = pendingPinkFrom;
       cancelPendingPink();
       if (v === 0) { theme = 0; markTheme('pink'); morphTarget = 0; return; }
-      theme = from; markTheme(from === 1 ? 'gold' : 'blue');
+      theme = from; markTheme(['pink', 'gold', 'blue', 'aurora'][from]);
       morphTarget = 1; return;
     }
     /* gathering is the same for all three colours: the scattered
@@ -2104,7 +2903,7 @@
     closePhoto();
     rotVel = 0;
     if (name !== 'pink') {
-      theme = name === 'gold' ? 1 : 2;
+      theme = name === 'gold' ? 1 : name === 'blue' ? 2 : 3;
       markTheme(name);
       startFormation();
       setHint(gestureOn ? HINT_GESTURE : (gestureFailed ? HINT_NO_CAM : HINT_TOUCH), 5200);
